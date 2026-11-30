@@ -21,6 +21,34 @@ const schedule = {
   timeZone: 'Europe/London',
 };
 const options = { now: new Date('2027-01-01T00:00Z'), supportedCurrencies: ['GBP', 'USD'] };
+const periodDays = (start, count) => Array.from({length:count},(_,i)=>new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10));
+it('charges two separated weekly blocks once and excludes the unbooked gap', () => {
+  const weekly={...listing,attributes:{...listing.attributes,publicData:{pricePerWeek:{amount:7000,currency:'GBP'},minBooking:{minBookingType:'weeklyMinBooking',minBookingCount:2}}}};
+  const value={unit:'daily',rateType:'pricePerWeek',days:[...periodDays('2027-02-01',7),...periodDays('2027-02-15',7)]};
+  const plan=prepareCombinedBooking(weekly,value,options);
+  expect(plan.type).toBe('pricePerWeek');
+  expect(plan.customerTotal.amount).toBe(15400);
+  expect(plan.sessions).toHaveLength(2);
+  expect(plan.childSessions[0].end.toISOString()).toBe('2027-02-08T00:00:00.000Z');
+  expect(plan.anchor.start.toISOString()).toBe('2027-02-15T00:00:00.000Z');
+});
+it('prices a short separated add-on at the actual daily rate without a zero-quantity line', () => {
+  const weekly={...listing,attributes:{...listing.attributes,publicData:{pricePerWeek:{amount:7000,currency:'GBP'},pricePerDay:{amount:1500,currency:'GBP'}}}};
+  const value={unit:'daily',rateType:'pricePerWeek',days:[...periodDays('2027-02-01',7),...periodDays('2027-02-15',2)]};
+  const plan=prepareCombinedBooking(weekly,value,options);
+  expect(plan.customerTotal.amount).toBe(11000);
+  expect(plan.sessions[1].items[0].code).toBe('line-item/additional-days');
+  expect(plan.sessions[1].items.every(i=>i.quantity===undefined||i.quantity>0)).toBe(true);
+  delete weekly.attributes.publicData.pricePerDay;
+  expect(()=>prepareCombinedBooking(weekly,value,options)).toThrow('whole weeks');
+});
+it('retains the 30-day monthly rate for two months across calendar boundaries', () => {
+  const monthly={...listing,attributes:{...listing.attributes,publicData:{pricePerMonth:{amount:30000,currency:'GBP'}}}};
+  const plan=prepareCombinedBooking(monthly,{unit:'daily',rateType:'pricePerMonth',days:periodDays('2027-02-01',60)},options);
+  expect(plan.customerTotal.amount).toBe(66000);
+  expect(plan.sessions).toHaveLength(1);
+  expect(plan.anchor.end.toISOString()).toBe('2027-04-02T00:00:00.000Z');
+});
 
 it('prepares one full payment with reservations for only the selected intervals', () => {
   const plan = prepareCombinedBooking(listing, schedule, options);

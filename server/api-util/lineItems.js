@@ -56,7 +56,8 @@ exports.transactionLineItems = (listing, bookingData, { minimumSchedule } = {}) 
       throw new Error(type + " price isn't provided")
     }
     unitPrice = new Money(amount, currency);
-    quantity = calculateQuantityFromDates(startDate, endDate, type);
+    // Period quantities (including short daily add-on groups) are validated below.
+    quantity = ['pricePerWeek', 'pricePerMonth'].includes(type) ? 1 : calculateQuantityFromDates(startDate, endDate, type);
   }
 
   /**
@@ -77,9 +78,9 @@ exports.transactionLineItems = (listing, bookingData, { minimumSchedule } = {}) 
   };
 
   const dailyRate = (listing.attributes.publicData || {}).pricePerDay;
-  const period = bookingPeriod(startDate, endDate, type, dailyRate, unitPrice.currency);
+  const period = bookingPeriod(startDate, endDate, type, dailyRate, unitPrice.currency, { allowDailyOnly: minimumSchedule !== undefined });
   if (period) booking.quantity = period.units;
-  const hireItems = period && period.extraDays ? [booking, {
+  const hireItems = period && period.extraDays ? [...(period.units ? [booking] : []), {
     code: 'line-item/additional-days',
     unitPrice: new Money(dailyRate.amount, dailyRate.currency),
     quantity: period.extraDays,

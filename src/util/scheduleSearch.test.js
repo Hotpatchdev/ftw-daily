@@ -5,6 +5,14 @@ const listing = (id, minimum = 0) => ({ id: { uuid: id }, type: 'listing', attri
 const response = (data, total = data.length, pages = 1) => ({ data: { data, meta: { totalItems: total, totalPages: pages }, included: [] } });
 const slots = id => response(['01', '03'].map(day => ({ id: { uuid: `${id}-${day}` }, attributes: { start: new Date(`2027-02-${day}T09:00Z`), end: new Date(`2027-02-${day}T15:00Z`), seats: 1 } })));
 beforeEach(clearScheduleSearchCache);
+it('checks long monthly availability in complete windows of less than 90 days', async () => {
+  const days=Array.from({length:120},(_,i)=>new Date(Date.parse('2027-02-01')+i*86400000).toISOString().slice(0,10));
+  const sdk={timeslots:{query:jest.fn(({start,end})=>Promise.resolve(response([{id:{uuid:'spanning-slot'},attributes:{start,end,seats:1}}])))}};
+  const values=await fetchListingScheduleSlots(sdk,listing('long'),{unit:'daily',rateType:'pricePerMonth',days});
+  expect(sdk.timeslots.query).toHaveBeenCalledTimes(2);
+  expect(sdk.timeslots.query.mock.calls.every(([p])=>p.end-p.start<=89*86400000)).toBe(true);
+  expect(values[0].attributes.end).toEqual(values[1].attributes.start);
+});
 
 it('filters every session and the real minimum before counting and paginating results', async () => {
   const sdk = { listings: { query: jest.fn().mockResolvedValue(response([listing('yes'), listing('too-short', 8), listing('unavailable')])) }, timeslots: { query: jest.fn(({ listingId }) => Promise.resolve(listingId.uuid === 'yes' ? slots('yes') : response([]))) } };

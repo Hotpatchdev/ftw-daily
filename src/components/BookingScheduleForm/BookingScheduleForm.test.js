@@ -4,6 +4,7 @@ import { act } from 'react-dom/test-utils';
 import '../../util/test-helpers';
 import { BookingScheduleFormComponent } from './BookingScheduleForm';
 import BookingSchedulePicker from '../BookingSchedulePicker/BookingSchedulePicker';
+import BookingPeriodPicker from '../BookingPeriodPicker/BookingPeriodPicker';
 
 const schedule = { unit: 'hourly', days: ['2027-02-01'], start: '09:00', end: '15:00', same: true, timeZone: 'Europe/London' };
 const listing = { id: { uuid: 'space' }, attributes: { price: { amount: 1000, currency: 'GBP' }, availabilityPlan: { timezone: 'America/New_York' }, publicData: { minBooking: { minBookingType: 'hourlyMinBooking', minBookingCount: 5 } } } };
@@ -134,4 +135,35 @@ it('does not offer separate checkouts when only the total daily schedule meets t
   expect(wrapper.find('button.continue')).toHaveLength(1);
   wrapper.find('button.continue').simulate('click');
   expect(p.onReview).toHaveBeenCalledWith('daily',full.groups[1],daily);
+});
+
+const weeklyDays = first => Array.from({length:7},(_,i)=>new Date(Date.parse(first)+i*86400000).toISOString().slice(0,10));
+it('preserves the weekly rate on an ordinary one-block checkout', async () => {
+  const p=props(); p.bookingType='pricePerWeek';
+  p.listing={...listing,attributes:{...listing.attributes,publicData:{pricePerWeek:{amount:7000,currency:'GBP'}}}};
+  const value={unit:'daily',rateType:'pricePerWeek',days:weeklyDays('2027-02-01')};
+  const group={...quote.groups[0],day:'2027-02-01',lastDay:'2027-02-07',start:new Date('2027-02-01'),end:new Date('2027-02-08')};
+  p.onCheckSchedule.mockResolvedValue({schedule:value,groups:[group]});
+  act(()=>{wrapper=mount(<BookingScheduleFormComponent {...p} initialSchedule={JSON.stringify(value)} />);});
+  await settle();
+  expect(wrapper.text()).toContain('Pick your weeks. We’ll count the days.');
+  wrapper.find('button.continue').simulate('click');
+  expect(p.onReview).toHaveBeenCalledWith('daily',group,undefined,'pricePerWeek');
+});
+it('sends separated weeks to one combined checkout with their weekly rate retained', async () => {
+  const p=props(); p.bookingType='pricePerWeek';p.onCombinedReady=jest.fn().mockResolvedValue(true);
+  p.listing={...listing,attributes:{...listing.attributes,publicData:{pricePerWeek:{amount:7000,currency:'GBP'}}}};
+  const value={unit:'daily',rateType:'pricePerWeek',days:[...weeklyDays('2027-02-01'),...weeklyDays('2027-02-15')]};
+  const groups=[{...quote.groups[0],day:'2027-02-01',lastDay:'2027-02-07',start:new Date('2027-02-01'),end:new Date('2027-02-08')},
+    {...quote.groups[0],day:'2027-02-15',lastDay:'2027-02-21',start:new Date('2027-02-15'),end:new Date('2027-02-22')}];
+  p.onCheckSchedule.mockResolvedValue({schedule:value,groups});
+  act(()=>{wrapper=mount(<BookingScheduleFormComponent {...p} initialSchedule={JSON.stringify(value)} />);});
+  await settle();
+  expect(wrapper.find('button.continue')).toHaveLength(1);
+  wrapper.find('button.continue').simulate('click');
+  expect(p.onReview).toHaveBeenCalledWith('daily',groups[1],value,'pricePerWeek');
+  act(()=>{wrapper.find(BookingPeriodPicker).prop('onChange')({...value,draftPending:true});});
+  wrapper.update();
+  expect(wrapper.find('button.continue')).toHaveLength(0);
+  expect(wrapper.text()).toContain('Choose dates for each booking block');
 });

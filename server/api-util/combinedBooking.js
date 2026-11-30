@@ -1,5 +1,5 @@
 const { types } = require('sharetribe-flex-sdk');
-const { normaliseSchedule, scheduleBookingGroups, meetsListingMinimum, minimumBookingLabel } = require('../../src/util/bookingSchedule');
+const { normaliseSchedule, scheduleBookingGroups, meetsListingMinimum, minimumBookingLabel, scheduleBookingType } = require('../../src/util/bookingSchedule');
 const { transactionLineItems } = require('./lineItems');
 const {
   calculateLineTotal,
@@ -36,11 +36,11 @@ const prepareCombinedBooking = (
   if (schedule.unit === 'hourly' && (!listingZone || schedule.timeZone !== listingZone))
     throw new Error('Choose booking times in the space’s time zone.');
 
-  const type = schedule.unit === 'hourly' ? 'price' : 'pricePerDay';
+  const type = scheduleBookingType(schedule);
   // Match the existing daily checkout: reserve the whole space's capacity.
   const seats = schedule.unit === 'hourly' ? 1 : Number(publicData.seats || 1);
   if (!Number.isSafeInteger(seats) || seats < 1) throw new Error('This space has an invalid booking capacity.');
-  const price = type === 'price' ? attributes.price : publicData.pricePerDay;
+  const price = type === 'price' ? attributes.price : publicData[type];
   if (
     !price ||
     !Number.isSafeInteger(price.amount) ||

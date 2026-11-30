@@ -40,6 +40,16 @@ beforeEach(() => {
     ],
   });
 });
+it('quotes separated weeks using the weekly rate rather than the daily rate', async () => {
+  const weekly={...listing,attributes:{...listing.attributes,publicData:{pricePerWeek:{amount:7000,currency:'GBP'}}}};
+  const days=first=>Array.from({length:7},(_,i)=>new Date(Date.parse(first)+i*86400000).toISOString().slice(0,10));
+  fetchListingScheduleSlots.mockResolvedValue([{attributes:{start:new Date('2027-02-01'),end:new Date('2027-02-22'),seats:1}}]);
+  const value={unit:'daily',rateType:'pricePerWeek',days:[...days('2027-02-01'),...days('2027-02-15')]};
+  const result=await quoteListingSchedule({},weekly,value,false);
+  expect(result.schedule.rateType).toBe('pricePerWeek');
+  expect(result.groups).toHaveLength(2);
+  expect(transactionLineItems.mock.calls.every(([p])=>p.bookingData.type==='pricePerWeek'&&p.schedule.rateType==='pricePerWeek')).toBe(true);
+});
 it('uses server prices including customer fees and quotes only each chosen interval', async () => {
   const quote = await quoteListingSchedule({}, listing, schedule, false);
   expect(quote.groups.map(group => group.total)).toEqual([6600, 6600]);

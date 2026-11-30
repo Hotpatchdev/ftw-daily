@@ -20,14 +20,13 @@ import { formatMoney } from '../../util/currency';
 import { parse, stringify } from '../../util/urlHelpers';
 import config from '../../config';
 import { ModalInMobile, Button, BookingTypes } from '../../components';
-import { BookingDatesForm } from '../../forms';
 import { types as sdkTypes } from '../../util/sdkLoader';
 
 import BookingScheduleForm from '../BookingScheduleForm/BookingScheduleForm';
 import css from './BookingPanel.module.css';
 
 // This defines when ModalInMobile shows content as Modal
-const MODAL_BREAKPOINT = 1023;
+const MODAL_BREAKPOINT = Number.MAX_SAFE_INTEGER;
 const TODAY = new Date();
 const { Money } = sdkTypes;
 
@@ -122,13 +121,15 @@ const BookingPanel = props => {
   let initialUnit;
   try { initialUnit = JSON.parse(initialSchedule || '{}').unit; } catch (e) { initialUnit = null; }
   const rates = getAvailablePrices(listing).map(rate => rate.key);
-  const preferred = initialUnit === 'daily' || (!initialUnit && searchDates) ? DAILY_PRICE : HOURLY_PRICE;
+  let initialRate;
+  try { initialRate = JSON.parse(initialSchedule || '{}').rateType; } catch (e) { initialRate = null; }
+  const preferred = [WEEKLY_PRICE, MONTHLY_PRICE].includes(initialRate) ? initialRate : initialUnit === 'daily' || (!initialUnit && searchDates) ? DAILY_PRICE : HOURLY_PRICE;
   const initialBookingType = rates.includes(preferred) ? preferred : rates.includes(HOURLY_PRICE)
     ? HOURLY_PRICE : rates.includes(DAILY_PRICE) ? DAILY_PRICE : priceType;
 
   const showBookingForm = !!state && !isClosed;
-  const showScheduleForm = showBookingForm && availabilityPlan && [HOURLY_PRICE, DAILY_PRICE].includes(bookingType);
-  const showBookingDatesForm = showBookingForm && availabilityPlan && [WEEKLY_PRICE, MONTHLY_PRICE].includes(bookingType);
+  const showScheduleForm = showBookingForm && availabilityPlan && [HOURLY_PRICE, DAILY_PRICE, WEEKLY_PRICE, MONTHLY_PRICE].includes(bookingType);
+  const showBookingDatesForm = false;
 
   // const subTitleMinLengthText = (
   //   showBookingDatesForm &&
@@ -218,6 +219,7 @@ const BookingPanel = props => {
           initialBookingType={initialBookingType} />
 
         {showScheduleForm ? <BookingScheduleForm
+          key={bookingType}
           listing={listing}
           bookingType={bookingType}
           initialSchedule={initialSchedule}
@@ -229,35 +231,6 @@ const BookingPanel = props => {
           location={location}
         /> : null}
 
-        {showBookingDatesForm ? (
-          <BookingDatesForm
-            updateDiscount={updateDiscount}
-            promocode={promocode}
-            key={bookingType}
-            className={css.bookingForm}
-            formId="BookingPanel"
-            submitButtonWrapperClassName={css.bookingDatesSubmitButtonWrapper}
-            unitType={unitType}
-            minimumLength={getTypeDuration(bookingType)}
-            onSubmit={onSubmit}
-            price={price}
-            discount={discount}
-            listingId={listing.id}
-            isOwnListing={isOwnListing}
-            timeSlots={timeSlots}
-            fetchTimeSlotsError={fetchTimeSlotsError}
-            onFetchTransactionLineItems={onFetchTransactionLineItems}
-            lineItems={lineItems}
-            fetchLineItemsInProgress={fetchLineItemsInProgress}
-            fetchLineItemsError={fetchLineItemsError}
-            bookingType={bookingType}
-            dailyRate={(publicData || {}).pricePerDay}
-            periodCurrency={((publicData || {})[bookingType] || {}).currency}
-            seats={seats}
-            minBookingCount={minBookingCount}
-            minBookingType={minBookingType}
-          />
-        ) : null}
 
       </ModalInMobile>
       <div className={css.openBookingForm}>

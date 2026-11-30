@@ -745,8 +745,8 @@ export class ListingPageComponent extends Component {
                 <BookingPanel
                   initialSchedule={selectedSchedule}
                   searchDates={parse((searchReturnLocation(location) || {}).search || '').dates}
-                  onScheduleReview={(unit, group, combinedSchedule) => this.setState(
-                    { bookingType: unit === 'hourly' ? 'price' : 'pricePerDay' },
+                  onScheduleReview={(unit, group, combinedSchedule, reviewedType) => this.setState(
+                    { bookingType: reviewedType || (combinedSchedule || {}).rateType || (unit === 'hourly' ? 'price' : 'pricePerDay') },
                     () => this.handleSubmit({
                       ...(unit === 'hourly'
                         ? { bookingStartTime: String(group.start.getTime()), bookingEndTime: String(group.end.getTime()) }

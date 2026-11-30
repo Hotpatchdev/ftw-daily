@@ -1,0 +1,170 @@
+.root {
+  min-width: 0;
+  color: #222132;
+}
+.label,
+.caption {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.label input {
+  display: block;
+  width: 100%;
+  margin: 8px 0 20px;
+  border: 1px solid #d9d4d8;
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: white;
+  color: #222132;
+  font-size: 14px;
+}
+.quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.quick button,
+.tabs button {
+  flex: 1;
+  border: 1px solid #ded7dc;
+  border-radius: 9px;
+  background: white;
+  color: #504653;
+  font-size: 12px;
+  padding: 10px 7px;
+  white-space: nowrap;
+}
+.quick button[aria-pressed='true'],
+.tabs button[aria-pressed='true'] {
+  background: #ac2858;
+  color: white;
+  border-color: #ac2858;
+}
+.hint {
+  color: #79717b;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 11px 0;
+}
+.month {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 17px 0 9px;
+}
+.month h3 {
+  font-size: 14px;
+  margin: 0;
+}
+.month button {
+  border: 0;
+  background: none;
+  color: #4c414e;
+  font-size: 23px;
+  padding: 2px 9px;
+}
+.month button:disabled {
+  opacity: 0.3;
+}
+.week,
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.week span {
+  text-align: center;
+  font-size: 10px;
+  color: #948b96;
+  padding: 7px 0;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  font-size: 12px;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: white;
+  color: #4e4552;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.day small {
+  font-size: 8px;
+  margin-top: 3px;
+}
+.day:disabled {
+  color: #b7afb8;
+  cursor: default;
+}
+.day.selected {
+  background: #f8eaf0;
+  color: #8b6979;
+}
+.day.finish {
+  border-color: #c47f99;
+  color: #a12455;
+}
+.day.edge {
+  background: #ac2858;
+  color: white;
+  border-color: #ac2858;
+}
+.day.other {
+  background: #eae8e6;
+  color: #8d858e;
+}
+.blocks {
+  margin-top: 20px;
+}
+.blocks > div {
+  display: flex;
+  gap: 5px;
+  border-top: 1px solid #eee5e9;
+}
+.block {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 12px 0;
+  font-size: 12px;
+  color: #554b59;
+}
+.block strong {
+  color: #332737;
+}
+.remove {
+  background: none;
+  border: 0;
+  color: #886577;
+}
+.add {
+  background: white;
+  color: #ac2858;
+  border: 1px solid #d4a1b4;
+  border-radius: 9px;
+  padding: 11px;
+  width: 100%;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.add:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}

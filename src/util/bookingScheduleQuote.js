@@ -6,6 +6,7 @@ import {
   slotsCoverSchedule,
   scheduleBookingGroups,
   listingMinimum,
+  scheduleBookingType,
 } from './bookingSchedule';
 import { fetchListingScheduleSlots } from './scheduleSearch';
 
@@ -26,9 +27,9 @@ export const quoteListingSchedule = async (sdk, listing, value, promocode, activ
     throw new Error(
       'Your selection is shorter than the host’s minimum. Adjust your dates or hours.'
     );
-  const type = schedule.unit === 'hourly' ? 'price' : 'pricePerDay';
+  const type = scheduleBookingType(schedule);
   const price =
-    type === 'price' ? listing.attributes.price : listing.attributes.publicData.pricePerDay;
+    type === 'price' ? listing.attributes.price : listing.attributes.publicData[type];
   if (
     !price ||
     !Number.isSafeInteger(price.amount) ||

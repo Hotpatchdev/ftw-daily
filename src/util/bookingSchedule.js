@@ -2,6 +2,8 @@ const moment = require('moment-timezone');
 const { readListingMinimum } = require('./bookingMinimum');
 
 const MAX_SCHEDULE_DATES = 31;
+const PERIOD_TYPES = { pricePerWeek: 7, pricePerMonth: 30 };
+const scheduleBookingType = schedule => schedule.unit === 'hourly' ? 'price' : schedule.rateType || 'pricePerDay';
 const validScheduleDate = value =>
   typeof value === 'string' &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -42,20 +44,25 @@ const normaliseSchedule = value => {
   } catch (e) {
     throw new Error('The selected schedule is invalid. Choose your dates again.');
   }
+  const period = data && ['pricePerWeek', 'pricePerMonth'].includes(data.rateType) ? PERIOD_TYPES[data.rateType] : null;
+  if (data && data.rateType !== undefined && (!period || data.unit !== 'daily'))
+    throw new Error('Choose a valid booking rate.');
   if (
     !data ||
     !['hourly', 'daily'].includes(data.unit) ||
     !Array.isArray(data.days) ||
     data.days.length < 1 ||
-    data.days.length > MAX_SCHEDULE_DATES ||
+    data.days.length > (period ? 365 : MAX_SCHEDULE_DATES) ||
     data.days.some(day => !validScheduleDate(day)) ||
     new Set(data.days).size !== data.days.length
   )
-    throw new Error('Choose between 1 and 31 valid booking dates.');
+    throw new Error(`Choose between 1 and ${period ? 365 : 31} valid booking dates.`);
   const days = data.days.slice().sort();
-  if ((Date.parse(days[days.length - 1]) - Date.parse(days[0])) / 86400000 > 83)
-    throw new Error('Keep the selected dates within a 12-week window.');
+  if ((Date.parse(days[days.length - 1]) - Date.parse(days[0])) / 86400000 > (period ? 364 : 83))
+    throw new Error(period ? 'Keep your booking within a one-year window.' : 'Keep the selected dates within a 12-week window.');
+  if (period && dateGroups(days).length > 31) throw new Error('Choose up to 31 separate booking blocks.');
   const schedule = { unit: data.unit, days };
+  if (period) schedule.rateType = data.rateType;
   if (data.unit === 'hourly') {
     if (!moment.tz.zone(data.timeZone)) throw new Error('Choose a valid time zone.');
     const same = data.same !== false;
@@ -120,6 +127,7 @@ const minimumBookingLabel = listing => {
 
 const meetsListingMinimum = (listing, value) => {
   const schedule = normaliseSchedule(value);
+  if (schedule.rateType && schedule.days.length < PERIOD_TYPES[schedule.rateType]) return false;
   let rule;
   try {
     rule = listingMinimum(listing);
@@ -187,7 +195,7 @@ const scheduleBookingGroups = value => {
 // standalone checkout still validates its own booked interval independently.
 const validateDailyScheduleGroup = (listing, value, bookingData) => {
   const schedule = normaliseSchedule(value);
-  if (schedule.unit !== 'daily' || bookingData.type !== 'pricePerDay')
+  if (schedule.unit !== 'daily' || bookingData.type !== scheduleBookingType(schedule))
     throw new Error('Choose a valid daily booking schedule.');
   if (!meetsListingMinimum(listing, schedule))
     throw new Error(`${minimumBookingLabel(listing)}. Select more booking days.`);
@@ -200,6 +208,8 @@ const validateDailyScheduleGroup = (listing, value, bookingData) => {
 // Use the same schedule validation in the browser and trusted server pricing.
 module.exports = {
   MAX_SCHEDULE_DATES,
+  PERIOD_TYPES,
+  scheduleBookingType,
   validScheduleDate,
   validScheduleTime,
   scheduleInstant,

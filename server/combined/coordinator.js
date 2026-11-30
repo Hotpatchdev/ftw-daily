@@ -77,7 +77,7 @@ class CombinedCoordinator {
               bookingDisplayStart: plan.displayStart, bookingDisplayEnd: plan.displayEnd, seats: plan.seats || 1,
               lineItems: plan.lineItems, ...payment,
               protectedData: { combinedBooking: true, combinedAttempt: key, schedule: plan.schedule,
-                sessions: record.sessions, type: plan.type, isHourly: plan.type === 'price', isDaily: plan.type === 'pricePerDay',
+                sessions: record.sessions, type: plan.type, isHourly: plan.type === 'price', isDaily: plan.schedule.unit === 'daily',
                 sessionLabels: plan.sessions.map(s => ({ label: s.label || `${s.start.toISOString()} – ${s.end.toISOString()}` })) } } });
           record.parent = uuid(response.data.id);
           record.parentIssuing = false;

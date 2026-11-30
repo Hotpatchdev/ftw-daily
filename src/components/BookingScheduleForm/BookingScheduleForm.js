@@ -5,11 +5,15 @@ import BookingSchedulePicker, {
   emptySchedule,
   scheduleDraft,
 } from '../BookingSchedulePicker/BookingSchedulePicker';
+import BookingPeriodPicker from '../BookingPeriodPicker/BookingPeriodPicker';
+import { bookingPeriod } from '../../util/bookingPeriod';
 import {
   normaliseSchedule,
   minimumBookingLabel,
   meetsListingMinimum,
   listingMinimum,
+  PERIOD_TYPES,
+  scheduleBookingGroups,
 } from '../../util/bookingSchedule';
 import { minimumFinishTime } from '../../util/bookingMinimumSuggestion';
 import { quoteListingSchedule } from '../../util/bookingScheduleQuote';
@@ -28,6 +32,11 @@ const itemLabel = code =>
     : /units|day|hour|week|month/.test(code)
     ? 'Space hire'
     : 'Adjustment';
+const periodDurationLabel = (days, length, word) => {
+  const units = Math.floor(days / length), extra = days % length;
+  return [units ? `${units} ${units === 1 ? word.slice(0, -1) : word}` : '',
+    extra ? `${extra} extra ${extra === 1 ? 'day' : 'days'}` : ''].filter(Boolean).join(' + ');
+};
 
 export const BookingScheduleFormComponent = ({
   listing,
@@ -43,6 +52,10 @@ export const BookingScheduleFormComponent = ({
   history,
   location,
 }) => {
+  const periodLength = PERIOD_TYPES[bookingType];
+  const periodType = !!periodLength;
+  const word = bookingType === 'price' ? 'hours' : bookingType === 'pricePerDay' ? 'days' : bookingType === 'pricePerWeek' ? 'weeks' : 'months';
+  const tagline = `Pick your ${word}. ${periodType ? 'We’ll count the days.' : 'Make them yours.'}`;
   let minimum = null;
   try {
     minimum = listingMinimum(listing);
@@ -54,7 +67,8 @@ export const BookingScheduleFormComponent = ({
     const zone = (listing.attributes.availabilityPlan || {}).timezone;
     const initial = {
       ...draft,
-      timeZone: initialSchedule ? draft.timeZone : zone || emptySchedule().timeZone,
+      ...(periodType && draft.rateType !== bookingType ? { days: [] } : {}),
+      timeZone: initialSchedule && draft.unit === 'hourly' ? draft.timeZone : zone || emptySchedule().timeZone,
     };
     const finish = minimumFinishTime(initial.start, minimum, initial.days, initial.timeZone);
     return !initialSchedule && finish ? { ...initial, end: finish } : initial;
@@ -68,7 +82,7 @@ export const BookingScheduleFormComponent = ({
   const availabilityKey = JSON.stringify({ listing: listing.id.uuid, days: value.days, zone: value.timeZone });
   useEffect(() => {
     let active = true;
-    if (!onLoadAvailability || bookingType === 'pricePerDay' || !value.days.length) return;
+    if (!onLoadAvailability || bookingType !== 'price' || !value.days.length) return;
     setAvailability(null);
     const timer = setTimeout(() => {
       onLoadAvailability(listing, {
@@ -86,16 +100,20 @@ export const BookingScheduleFormComponent = ({
     if (onCombinedReady) onCombinedReady().then(ready => { if (active) setCombinedEnabled(ready); }).catch(() => {});
     return () => { active = false; };
   }, [onCombinedReady]);
-  const unit = bookingType === 'pricePerDay' ? 'daily' : 'hourly';
-  const schedule = { ...value, unit };
+  const unit = bookingType === 'price' ? 'hourly' : 'daily';
+  const schedule = { ...value, unit, ...(periodType ? { rateType: bookingType } : {}) };
+  if (!periodType) delete schedule.rateType;
   let normalised = null,
-    validation = null;
+    validation = value.selectionError || (value.draftPending ? 'Choose dates for each booking block.' : null);
   if (schedule.days.length) {
     try {
       normalised = normaliseSchedule(schedule);
       if (!meetsListingMinimum(listing, normalised))
         validation =
           'Your selection is shorter than the host’s minimum. Adjust your dates or hours.';
+      if (periodType) scheduleBookingGroups(normalised).forEach(group => bookingPeriod(group.start, group.end,
+        bookingType, (listing.attributes.publicData || {}).pricePerDay,
+        ((listing.attributes.publicData || {})[bookingType] || {}).currency, { allowDailyOnly: true }));
     } catch (e) {
       validation = e.message;
     }
@@ -107,6 +125,7 @@ export const BookingScheduleFormComponent = ({
         pricing: {
           price: listing.attributes.price,
           daily: (listing.attributes.publicData || {}).pricePerDay,
+          rate: (listing.attributes.publicData || {})[bookingType],
           minimum: (listing.attributes.publicData || {}).minBooking,
         },
         promocode,
@@ -142,7 +161,7 @@ export const BookingScheduleFormComponent = ({
   }, [key, validation, disabled, retry]);
   const quote = result && result.key === key ? result.quote : null;
   const combined = combinedEnabled && quote && quote.groups.length > 1;
-  const needsCombined = quote && quote.requiresCombinedCheckout && !combined;
+  const needsCombined = quote && (quote.requiresCombinedCheckout || (periodType && quote.groups.length > 1)) && !combined;
   const review = (group, all = false) => {
     if (!quote || checking || validation || disabled || needsCombined) return;
     history.replace({
@@ -152,15 +171,23 @@ export const BookingScheduleFormComponent = ({
         schedule: JSON.stringify(quote.schedule),
       })}`,
     });
-    if (all) onReview(unit, group, quote.schedule);
+    if (periodType) onReview(unit, group, all ? quote.schedule : undefined, bookingType);
+    else if (all) onReview(unit, group, quote.schedule);
     else onReview(unit, group);
   };
   return (
     <section className={css.root} aria-label="Choose your booking schedule">
+      <p className={css.eyebrow}>Your Patch. Your schedule.</p>
+      <h2 className={css.tagline}>{tagline}</h2>
       <p className={css.minimum}>
-        {minimumBookingLabel(listing) || 'Choose the dates and hours you need.'}
+        {periodType && (!minimum || minimum.hours <= periodLength * 24)
+          ? `Minimum booking: 1 ${word.slice(0, -1)}`
+          : minimumBookingLabel(listing) || 'Choose the dates and hours you need.'}
       </p>
-      <BookingSchedulePicker
+      <div className={css.layout}><div>
+      {periodType ? <BookingPeriodPicker key={bookingType} value={schedule} onChange={setValue}
+        type={bookingType} minimum={minimum} dailyRate={(listing.attributes.publicData || {}).pricePerDay}
+        currency={((listing.attributes.publicData || {})[bookingType] || {}).currency} /> : <BookingSchedulePicker
         value={schedule}
         onChange={setValue}
         compact
@@ -170,7 +197,7 @@ export const BookingScheduleFormComponent = ({
         initiallySuggested={!initialSchedule}
         availabilitySlots={onLoadAvailability ? (currentAvailability && currentAvailability.slots) || null : undefined}
         availabilityError={!!(currentAvailability && currentAvailability.error)}
-      />
+      />}
       {currentAvailability && currentAvailability.error ? (
         <button type="button" onClick={() => setRetry(retry + 1)}>Retry availability</button>
       ) : null}
@@ -189,9 +216,11 @@ export const BookingScheduleFormComponent = ({
           </button>
         </div>
       ) : null}
+      </div><div className={css.summary}>
       {quote ? (
         <section className={css.review} aria-label="Booking price review">
           <h3>Review your booking</h3>
+          {periodType ? <p className={css.hint}>{quote.schedule.days.length} booked days · {quote.groups.length} {quote.groups.length === 1 ? 'block' : 'blocks'}</p> : null}
           {needsCombined ? <p role="alert" className={css.error}>
             These dates meet the minimum together and need one combined checkout. Combined checkout
             is currently unavailable; please try again later.
@@ -226,6 +255,7 @@ export const BookingScheduleFormComponent = ({
                 <p className={css.hint}>
                   {(group.end - group.start) / 86400000} day
                   {group.end - group.start === 86400000 ? '' : 's'}
+                  {periodType ? ` · ${periodDurationLabel((group.end - group.start) / 86400000, periodLength, word)}` : ''}
                 </p>
               )}
               <dl>
@@ -253,7 +283,7 @@ export const BookingScheduleFormComponent = ({
             </div>
           ))}
           {combined ? <div className={css.group}>
-            <dl><div className={css.total}><dt>Total for all sessions</dt>
+            <dl><div className={css.total}><dt>{periodType ? 'Total for all dates' : 'Total for all sessions'}</dt>
               <dd>{money(quote.groups.reduce((sum, g) => sum + g.total, 0), quote.groups[0].currency)}</dd>
             </div></dl>
             <button className={css.continue} type="button"
@@ -264,9 +294,10 @@ export const BookingScheduleFormComponent = ({
           </div> : null}
           <p className={css.hint}>Availability and price are confirmed again at checkout.</p>
         </section>
-      ) : !schedule.days.length ? (
-        <p className={css.hint}>Select dates to see availability and the price before checkout.</p>
-      ) : null}
+      ) : <><h3>Your booking</h3><p className={css.hint}>{schedule.days.length
+        ? `${schedule.days.length} selected ${unit === 'hourly' ? 'sessions' : 'days'}. Confirm your selection to see the price.`
+        : 'Select dates to see availability and the price before checkout.'}</p></>}
+      </div></div>
     </section>
   );
 };

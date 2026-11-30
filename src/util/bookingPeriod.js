@@ -1,9 +1,9 @@
 // Period bookings retain the existing seven-day week / thirty-day month convention.
-const bookingPeriod = (startDate, endDate, type, dailyRate, currency) => {
+const bookingPeriod = (startDate, endDate, type, dailyRate, currency, { allowDailyOnly = false } = {}) => {
   const length = type === 'pricePerWeek' ? 7 : type === 'pricePerMonth' ? 30 : null;
   if (!length) return null;
   const days = (new Date(endDate) - new Date(startDate)) / 86400000;
-  if (!Number.isInteger(days) || days < length)
+  if (!Number.isInteger(days) || days < (allowDailyOnly ? 1 : length))
     throw new Error(`Choose at least ${length} whole booking days.`);
   const units = Math.floor(days / length);
   const extraDays = days % length;

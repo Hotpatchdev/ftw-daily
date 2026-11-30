@@ -3,6 +3,7 @@ import {
   scheduleIntervals,
   meetsListingMinimum,
   slotsCoverSchedule,
+  scheduleBookingType,
 } from './bookingSchedule';
 
 const candidateLimit = 200;
@@ -25,41 +26,40 @@ export const fetchListingScheduleSlots = async (sdk, listing, schedule, active =
   const end = intervals[intervals.length - 1].end;
   const slots = [],
     seen = new Set();
-  let total = null,
-    pages = 1;
-  for (let page = 1; page <= pages; page += 1) {
-    ensureActive(active);
-    const response = await sdk.timeslots.query({
-      listingId: listing.id,
-      start,
-      end,
-      per_page: 500,
-      page,
-    });
-    ensureActive(active);
-    const { data, meta } = response.data;
-    if (
-      !Array.isArray(data) ||
-      !meta ||
-      !Number.isInteger(meta.totalItems) ||
-      meta.totalItems < 0 ||
-      !Number.isInteger(meta.totalPages) ||
-      meta.totalPages < 0 ||
-      meta.totalPages > 10 ||
-      (total !== null && (total !== meta.totalItems || pages !== meta.totalPages))
-    )
-      throw new Error('Availability changed or could not be checked completely. Please retry.');
-    total = meta.totalItems;
-    pages = meta.totalPages;
-    data.forEach(slot => {
-      const id = idOf(slot);
-      if (!id || seen.has(id)) throw new Error('Availability changed. Please retry.');
-      seen.add(id);
-      slots.push(slot);
-    });
+  // Sharetribe accepts at most 90 days per availability request.
+  for (let windowStart = start; windowStart < end;) {
+    const windowEnd = new Date(Math.min(+end, +windowStart + 89 * 86400000));
+    let total = null, pages = 1, count = 0;
+    seen.clear();
+    for (let page = 1; page <= pages; page += 1) {
+      ensureActive(active);
+      const response = await sdk.timeslots.query({
+        listingId: listing.id, start: windowStart, end: windowEnd, per_page: 500, page,
+      });
+      ensureActive(active);
+      const { data, meta } = response.data;
+      if (!Array.isArray(data) || !meta || !Number.isInteger(meta.totalItems) ||
+          meta.totalItems < 0 || !Number.isInteger(meta.totalPages) || meta.totalPages < 0 ||
+          meta.totalPages > 10 || (total !== null && (total !== meta.totalItems || pages !== meta.totalPages)))
+        throw new Error('Availability changed or could not be checked completely. Please retry.');
+      total = meta.totalItems;
+      pages = meta.totalPages;
+      data.forEach(slot => {
+        const id = idOf(slot);
+        if (!id || seen.has(id)) throw new Error('Availability changed. Please retry.');
+        seen.add(id);
+        count += 1;
+        const attributes = slot.attributes || {};
+        // Keep each response scoped to its query window, including slots that span windows.
+        slots.push({ ...slot, attributes: { ...attributes,
+          start: new Date(Math.max(+new Date(attributes.start), +windowStart)),
+          end: new Date(Math.min(+new Date(attributes.end), +windowEnd)),
+        } });
+      });
+    }
+    if (count !== total) throw new Error('Availability could not be checked completely. Please retry.');
+    windowStart = windowEnd;
   }
-  if (slots.length !== total)
-    throw new Error('Availability could not be checked completely. Please retry.');
   if (availabilityCache.size >= 300)
     availabilityCache.delete(availabilityCache.keys().next().value);
   availabilityCache.set(key, { at: Date.now(), slots });
@@ -150,7 +150,7 @@ export const queryScheduledListings = async (
     const candidates = all.filter(listing => {
       const attributes = listing.attributes || {};
       const price =
-        schedule.unit === 'hourly' ? attributes.price : (attributes.publicData || {}).pricePerDay;
+        schedule.unit === 'hourly' ? attributes.price : (attributes.publicData || {})[scheduleBookingType(schedule)];
       return (
         price &&
         Number.isSafeInteger(price.amount) &&
