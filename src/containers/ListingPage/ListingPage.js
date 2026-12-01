@@ -113,6 +113,7 @@ export class ListingPageComponent extends Component {
       imageCarouselOpen: false,
       enquiryModalOpen: enquiryModalOpenForListingId === params.id,
       bookingType: null,
+      enquiryBookingType: null,
       enquiryDateTimeDataError: false,
       enquiryDateTimeData: {
         StartDate: '',
@@ -735,8 +736,8 @@ export class ListingPageComponent extends Component {
                     lineItems={lineItems}
                     fetchLineItemsInProgress={fetchLineItemsInProgress}
                     fetchLineItemsError={fetchLineItemsError}
-                    bookingType={this.state.bookingType}
-                    toggleBookingType={this.toggleBookingType}
+                    bookingType={this.state.enquiryBookingType}
+                    toggleBookingType={enquiryBookingType => this.setState({ enquiryBookingType })}
                     updateEnquiryDateTime={this.updateEnquiryDateTime}
                     planType={this.state.enquiryDateTimeData.planType}
                     enquiryDateTimeDataError={this.state.enquiryDateTimeDataError}

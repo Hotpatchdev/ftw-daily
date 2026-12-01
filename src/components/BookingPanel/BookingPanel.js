@@ -196,11 +196,11 @@ const BookingPanel = props => {
   return (
     <div className={classes}>
       <ModalInMobile
-        containerClassName={css.modalContainer}
+        containerClassName={classNames(css.modalContainer, { [css.inlineContainer]: !isBook })}
         id="BookingDatesFormInModal"
         isModalOpenOnMobile={isBook}
         onClose={() => closeBookModal(history, location)}
-        showAsModalMaxWidth={MODAL_BREAKPOINT}
+        showAsModalMaxWidth={isBook ? MODAL_BREAKPOINT : 1023}
         onManageDisableScrolling={onManageDisableScrolling}
       >
         <div className={css.modalHeading}>
@@ -212,6 +212,8 @@ const BookingPanel = props => {
 
         <div className={css.bookingHeading}>
           <h2 className={titleClasses}>{title}</h2>
+          <p className={css.startingPrice}>From {formattedPrice} <FormattedMessage id={unitTranslationKey} /></p>
+          <button className={css.expandCalendar} onClick={() => openBookModal(isOwnListing, isClosed, history, location)}>Expand calendar</button>
           {subTitleText ? <div className={css.bookingHelp}>{subTitleText}</div> : null}
         </div>
 

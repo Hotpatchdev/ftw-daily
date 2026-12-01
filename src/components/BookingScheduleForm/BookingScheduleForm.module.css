@@ -84,5 +84,5 @@
 .summary .group { padding:12px 0; }
 .summary .group:last-of-type { border:0; }
 .continue { background:#ac2858; border-radius:10px; }
-@media(min-width:768px) { .layout { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:30px; } }
-.root { padding:0; }
+.root { padding:0; container-type:inline-size; }
+@container(min-width:650px) { .layout { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:30px; } }

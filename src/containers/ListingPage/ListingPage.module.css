@@ -321,7 +321,7 @@
     padding-left: 60px;
 
     /* The calendar needs 312px */
-    flex-basis: 312px;
+    flex-basis: 372px;
     flex-shrink: 0;
   }
 }
