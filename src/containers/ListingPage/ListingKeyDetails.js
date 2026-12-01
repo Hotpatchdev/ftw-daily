@@ -22,7 +22,7 @@ const ListingKeyDetails = ({ listingId, title, publicData = {}, geolocation, pub
           title={`Reviews for ${title}`}
           name="ListingReviewsPage"
           params={{ id: listingId, slug: createSlug(title) }}
-          className={css.keyDetail}
+          className={`${css.keyDetail} ${css.reviewDetail}`}
         >
           Reviews
           <ListingReviewSummary listingId={listingId} />

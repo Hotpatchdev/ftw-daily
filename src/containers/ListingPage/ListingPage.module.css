@@ -376,7 +376,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
-  margin: 12px 0;
+  margin: 16px 0 24px;
 
   & p { margin: 0; }
 }
@@ -385,8 +385,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  margin: 16px 0;
+  gap: 14px 24px;
+  margin: 0 0 24px;
 }
 
 .headingPrice .desktopPriceValue {
@@ -405,6 +405,9 @@
 }
 
 a.keyDetail { text-decoration: underline; }
+.reviewDetail { flex-basis:100%; display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 10px; }
+.reviewDetail > div { display:inline; line-height:inherit; }
+.reviewDetail > div > span { margin-top:0; }
 .desktopPriceContainer {
   display: none;
 
@@ -477,6 +480,7 @@ a.keyDetail { text-decoration: underline; }
     margin-bottom: 0;
     color: var(--matterColor);
   }
+  line-height:1.7;
 }
 
 .authorNameLink {
@@ -499,6 +503,8 @@ a.keyDetail { text-decoration: underline; }
   @apply --marketplaceLinkStyles;
   @apply --marketplaceH5FontStyles;
   margin: 0;
+  color:#ac2858;
+  font-weight:600;
 }
 
 .sectionDescription, .sectionCapacity, .sectionQuantity {
