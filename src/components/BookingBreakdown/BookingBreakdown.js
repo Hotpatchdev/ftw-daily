@@ -3,6 +3,7 @@
  * I.e. dates and other details related to payment decision in receipt format.
  */
 import React from 'react';
+import { combinedSessionLabels } from '../../util/combinedSessionLabels';
 import { bool, oneOf, string } from 'prop-types';
 import { FormattedMessage, intlShape, injectIntl } from '../../util/reactIntl';
 import { DATE_TYPE_DATE } from '../../util/types';
@@ -45,7 +46,7 @@ export const BookingBreakdownComponent = props => {
   } = props;
 
   const combined = transaction.attributes.protectedData && transaction.attributes.protectedData.combinedBooking;
-  const sessionLabels = (transaction.attributes.protectedData || {}).sessionLabels || [];
+  const sessionLabels = combinedSessionLabels(transaction.attributes.protectedData || {});
   const isDaily = dateType === DATE_TYPE_DATE;
   const transactionType =
     transaction &&

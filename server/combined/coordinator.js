@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { combinedSessionLabels } = require('../../src/util/combinedSessionLabels');
 
 const PARENT = 'hotpatch-combined-booking';
 const CHILD = 'hotpatch-combined-reservation';
@@ -78,7 +79,7 @@ class CombinedCoordinator {
               lineItems: plan.lineItems, ...payment,
               protectedData: { combinedBooking: true, combinedAttempt: key, schedule: plan.schedule,
                 sessions: record.sessions, type: plan.type, isHourly: plan.type === 'price', isDaily: plan.schedule.unit === 'daily',
-                sessionLabels: plan.sessions.map(s => ({ label: s.label || `${s.start.toISOString()} – ${s.end.toISOString()}` })) } } });
+                sessionLabels: combinedSessionLabels({ sessions: record.sessions, schedule: plan.schedule, type: plan.type }) } } });
           record.parent = uuid(response.data.id);
           record.parentIssuing = false;
           this.store.save(record);

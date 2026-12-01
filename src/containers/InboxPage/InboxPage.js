@@ -1,4 +1,5 @@
 import React from 'react';
+import { combinedSessionLabels } from '../../util/combinedSessionLabels';
 import { arrayOf, bool, number, oneOf, shape, string } from 'prop-types';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
@@ -170,9 +171,7 @@ export const BookingInfoMaybe = props => {
 
   const data = tx.attributes.protectedData || {};
   if (data.combinedBooking) {
-    const sessions = Array.isArray(data.sessionLabels)
-      ? data.sessionLabels.filter(session => session && typeof session.label === 'string' && session.label.trim())
-      : [];
+    const sessions = combinedSessionLabels(data);
     return (
       <div className={classNames(css.bookingInfoWrapper, css.combinedBookingInfo, bookingClassName)}>
         <span>

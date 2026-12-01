@@ -18,6 +18,14 @@ const props = (data, isOrder = true) => {
   return { intl: fakeIntl, isOrder, unitType: LINE_ITEM_DAY, tx };
 };
 
+it.each([true, false])('formats raw stored daily dates for customer=%s', isOrder => {
+  const wrapper = mount(<PreviewProvider><BookingInfoMaybe {...props({ combinedBooking: true,
+    type: 'pricePerDay', sessions: [{ start: '2026-12-11T00:00:00Z', end: '2026-12-26T00:00:00Z' }] }, isOrder)} /></PreviewProvider>);
+  expect(wrapper.text()).toContain('Fri 11 Dec 2026 – Fri 25 Dec 2026');
+  expect(wrapper.text()).not.toContain('T00:00');
+  wrapper.unmount();
+});
+
 it.each([true, false])('shows separated dates instead of an overall interval (customer=%s)', isOrder => {
   const wrapper = mount(<PreviewProvider><BookingInfoMaybe {...props({ combinedBooking: true,
     sessionLabels: labels.slice(0, 2).map(label => ({ label })) }, isOrder)} /></PreviewProvider>);
