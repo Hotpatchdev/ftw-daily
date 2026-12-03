@@ -14,7 +14,7 @@ import { propTypes } from '../../util/types';
 
 import css from './EmailVerificationForm.module.css';
 
-const EmailVerificationFormComponent = props => (
+export const EmailVerificationFormComponent = props => (
   <FinalForm
     {...props}
     render={formRenderProps => {
@@ -88,7 +88,7 @@ const EmailVerificationFormComponent = props => (
         </div>
       );
 
-      return emailVerified && !pendingEmail && !verificationError ? alreadyVerified : verifyEmail;
+      return emailVerified && !pendingEmail ? alreadyVerified : verifyEmail;
     }}
   />
 );

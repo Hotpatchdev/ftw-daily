@@ -38,16 +38,16 @@ const SpaceComparison = ({ listings, intl }) => {
   return (
     <section aria-labelledby="comparison-title">
       <h2 id="comparison-title" ref={heading} tabIndex={-1}>
-        Compare your saved spaces
+        Compare your saved Patches
       </h2>
       <p id="comparison-help" className={css.note}>
         Listed rates only. Final price, fees and availability depend on your booking details. On
-        smaller screens, scroll the table sideways to see each space.
+        smaller screens, scroll the table sideways to see each Patch.
       </p>
-      <div className={css.scroll} role="region" aria-label="Space comparison table" tabIndex={0}>
+      <div className={css.scroll} role="region" aria-label="Patch comparison table" tabIndex={0}>
         <table className={css.table} aria-describedby="comparison-help">
           <caption className={css.caption}>
-            Prices and listed amenities for {listings.length} saved spaces
+            Prices and listed amenities for {listings.length} saved Patches
           </caption>
           <thead>
             <tr>

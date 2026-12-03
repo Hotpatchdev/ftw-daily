@@ -102,7 +102,7 @@ const TopbarMobileMenu = props => {
           className={classNames(css.navigationLink, currentPageClass('WishlistPage'))}
           name="WishlistPage"
         >
-          Saved spaces
+          Saved Patches
         </NamedLink>
         <NamedLink
           className={classNames(css.navigationLink, currentPageClass('ProfileSettingsPage'))}

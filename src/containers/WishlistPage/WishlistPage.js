@@ -62,8 +62,8 @@ export const WishlistPageComponent = ({
     : [];
   return (
     <Page
-      title="Your saved spaces | HotPatch"
-      description="Revisit and compare your saved HotPatch spaces."
+      title="Your saved Patches | HotPatch"
+      description="Revisit and compare your saved Patches."
       scrollingDisabled={scrollingDisabled}
     >
       <LayoutSingleColumn>
@@ -75,19 +75,19 @@ export const WishlistPageComponent = ({
             <div className={css.heading}>
               <div>
                 <span className={css.eyebrow}>YOUR SHORTLIST</span>
-                <h1>Your saved spaces</h1>
-                <p>Keep the spaces you love in one place. Come back when you’re ready to book.</p>
+                <h1>Your saved Patches</h1>
+                <p>Keep the Patches you love in one place. Come back when you’re ready to book.</p>
               </div>
               <NamedLink className={css.browse} name="SearchPage">
-                Find more spaces
+                Find more Patches
               </NamedLink>
             </div>
             {loading || (!loaded && !loadError) ? (
-              <p role="status">Loading your saved spaces…</p>
+              <p role="status">Loading your saved Patches…</p>
             ) : null}
             {loadError ? (
               <div role="alert">
-                <p>We couldn’t load your wishlist. Your saved spaces haven’t been removed.</p>
+                <p>We couldn’t load your wishlist. Your saved Patches haven’t been removed.</p>
                 <button
                   className={css.browse}
                   onClick={() => reload(new URLSearchParams(location.search).get('save'))}
@@ -105,7 +105,7 @@ export const WishlistPageComponent = ({
               <div className={css.empty}>
                 <h2>A little space for your favourites</h2>
                 <p>
-                  Tap the heart on any space to save it here. Your wishlist stays with your account
+                  Tap the heart on any Patch to save it here. Your wishlist stays with your account
                   across devices.
                 </p>
                 <NamedLink className={css.primary} name="SearchPage">
@@ -115,20 +115,20 @@ export const WishlistPageComponent = ({
             ) : null}
             {loaded && ids.length && !comparing ? (
               <p className={css.count}>
-                {ids.length} saved {ids.length === 1 ? 'space' : 'spaces'}
+                {ids.length} saved {ids.length === 1 ? 'Patch' : 'Patches'}
               </p>
             ) : null}
             {loaded && !loadError && !comparing && available.length ? (
               <div className={css.comparisonControls}>
                 <p id="compare-help" role="status">
-                  Choose 2 or 3 spaces to compare. {selectedAvailable.length} selected.
+                  Choose 2 or 3 Patches to compare. {selectedAvailable.length} selected.
                 </p>
                 <button
                   className={css.compareButton}
                   disabled={selectedAvailable.length < 2}
                   onClick={() => showComparison(true)}
                 >
-                  Compare selected spaces ({selectedAvailable.length})
+                  Compare selected Patches ({selectedAvailable.length})
                 </button>
                 {selectedAvailable.length ? (
                   <button className={css.browse} onClick={() => setSelected([])}>
@@ -139,7 +139,7 @@ export const WishlistPageComponent = ({
             ) : null}
             {comparing ? (
               <button className={css.browse} onClick={() => showComparison(false)}>
-                Back to saved spaces
+                Back to saved Patches
               </button>
             ) : null}
             {loaded && !loadError && comparing ? (
@@ -147,8 +147,8 @@ export const WishlistPageComponent = ({
                 <SpaceComparison listings={compared} />
               ) : (
                 <p role="status">
-                  Choose at least two saved, available spaces to compare. Return to your saved
-                  spaces to update your selection.
+                  Choose at least two saved, available Patches to compare. Return to your saved
+                  Patches to update your selection.
                 </p>
               )
             ) : null}
@@ -188,13 +188,13 @@ export const WishlistPageComponent = ({
               </div>
             ) : null}
             {!comparing && unavailable.length ? (
-              <section className={css.unavailable} aria-label="Unavailable saved spaces">
-                <h2>Some spaces are no longer available</h2>
+              <section className={css.unavailable} aria-label="Unavailable saved Patches">
+                <h2>Some Patches are no longer available</h2>
                 <p>They’re still on your wishlist. You can remove them below.</p>
                 {unavailable.map(id => (
                   <div className={css.unavailableItem} key={id}>
-                    <span>Unavailable space</span>
-                    <SaveListingButton id={id} title="this unavailable space" text />
+                    <span>Unavailable Patch</span>
+                    <SaveListingButton id={id} title="this unavailable Patch" text />
                   </div>
                 ))}
               </section>

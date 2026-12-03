@@ -55,7 +55,7 @@ export const SaveListingButtonComponent = ({
         title={label}
       >
         <HeartIcon />
-        {text ? <span>{savingId === id ? 'Saving…' : saved ? 'Remove' : 'Save space'}</span> : null}
+        {text ? <span>{savingId === id ? 'Saving…' : saved ? 'Remove' : 'Save Patch'}</span> : null}
       </button>
       {error ? (
         <span className={css.error} role="alert">

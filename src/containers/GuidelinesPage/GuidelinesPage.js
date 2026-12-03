@@ -56,7 +56,7 @@ const GuidelinesPage = () => {
                   <li>Please host and use the Patch as intended. Misuse of a Patch, misrepresentation, or fraudulent intent may result in a Patch and HotPatch accounts being removed.</li>
               </ul>
               <p>Violations of these Community Guidelines pose a risk to the HotPatch community. In certain cases, we may have to suspend or cease an account for ongoing or serious violations. Any illegal activity may also be subject to legal action being taken. We also reserve the right to edit or remove content that breaches these Community Guidelines.</p>
-              <p>If you have any questions about these Community Guidelines, or if you believe that a Host or User has violated these Community Guidelines, then please email us immediately at <a href="mailto:support@hotpatch.com.">support@hotpatch.com</a></p>
+              <p>If you have any questions about these Community Guidelines, or if you believe that a Host or User has violated these Community Guidelines, then please email us immediately at <a href="mailto:support@hotpatch.com">support@hotpatch.com</a></p>
             </div>
           </div>
         </LayoutWrapperMain>

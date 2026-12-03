@@ -9,7 +9,7 @@ export const WishlistLinkComponent = ({ count, compact = false }) => (
   <NamedLink className={css.link} name="WishlistPage" title="Your wishlist">
     <HeartIcon />
     <span className={compact ? css.srOnly : css.label}>
-      Saved spaces{count ? ` (${count})` : ''}
+      Saved Patches{count ? ` (${count})` : ''}
     </span>
   </NamedLink>
 );
