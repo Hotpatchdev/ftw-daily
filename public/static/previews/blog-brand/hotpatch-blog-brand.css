@@ -1,0 +1,45 @@
+/* HotPatch Twenty Twenty theme colour and typography update. */
+@font-face{font-family:HotPatchPoppins;src:url('https://assets-sharetribecom.sharetribe.com/webfonts/poppins/Poppins-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:HotPatchPoppins;src:url('https://assets-sharetribecom.sharetribe.com/webfonts/poppins/Poppins-SemiBold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:HotPatchPoppins;src:url('https://assets-sharetribecom.sharetribe.com/webfonts/poppins/Poppins-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+:root{--hp-berry:#ac2858;--hp-berry-dark:#872044;--hp-berry-light:#f8e9ef;--hp-ink:#1d1c2e;--hp-muted:#625d68;--hp-canvas:#faf7f8;--hp-border:#e8e1e4}
+body,body.custom-background{background:var(--hp-canvas);color:var(--hp-ink)}
+body,button,input,select,textarea,.entry-content,.entry-content p,.entry-content li{font-family:HotPatchPoppins,Arial,sans-serif}
+h1,h2,h3,h4,h5,h6,.entry-title{font-family:HotPatchPoppins,Arial,sans-serif;color:var(--hp-ink);font-weight:700}
+a,.color-accent,.color-accent-hover:hover,.entry-content a,.entry-categories a,.post-meta a{color:var(--hp-berry)}
+a:hover,a:focus,.entry-content a:hover,.entry-categories a:hover{color:var(--hp-berry-dark)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hp-berry);outline-offset:4px}
+#site-header{background:var(--hp-ink);color:white;border:0}
+#site-header a,#site-header .toggle,#site-header .site-description{color:white}
+#site-header .custom-logo-link{display:inline-flex;align-items:center;background:white;padding:10px 14px;border-radius:6px}
+#site-header .custom-logo{height:32px!important;width:178px;max-height:none;object-fit:contain}
+#site-header .site-description{font-size:1.4rem;opacity:.9}
+#site-header .header-inner{padding-top:2rem;padding-bottom:2rem}
+#site-header .primary-menu a:hover{color:var(--hp-berry-light)}
+#site-content{padding-top:4.8rem}
+body.blog #site-content>article,body.archive #site-content>article{background:white;border:1px solid var(--hp-border);border-radius:18px;max-width:1120px;margin:0 auto 4rem;padding:4rem 2rem}
+.entry-header{padding:2rem 0;background:transparent}
+.entry-title{font-size:clamp(3.2rem,4.2vw,5.4rem);line-height:1.18;letter-spacing:-.035em}
+.entry-title a{color:var(--hp-ink)}
+.entry-title a:hover,.entry-title a:focus{color:var(--hp-berry)}
+.entry-categories{margin-bottom:2rem}
+.entry-categories a{font-size:1.2rem;letter-spacing:.08em;line-height:1.8}
+.entry-content{font-size:1.8rem;line-height:1.8}
+.entry-content h2{font-size:clamp(2.6rem,3vw,3.6rem);line-height:1.25;margin-top:4rem}
+.entry-content img{border-radius:12px}
+.post-meta,.post-meta a,.post-meta svg,.post-tags,.post-tags a{color:var(--hp-muted)}
+.post-meta a:hover,.post-tags a:hover{color:var(--hp-berry)}
+button,.button,.faux-button,.wp-block-button__link,input[type="submit"],input[type="reset"],input[type="button"]{background:var(--hp-berry);color:white;border-radius:8px}
+button:hover,.button:hover,.wp-block-button__link:hover,input[type="submit"]:hover{background:var(--hp-berry-dark);color:white}
+button.toggle{background:transparent}
+input,textarea,select{border-color:var(--hp-border);border-radius:6px;color:var(--hp-ink)}
+input:focus,textarea:focus,select:focus{border-color:var(--hp-berry)}
+.pagination .page-numbers.current{background:var(--hp-berry);color:white;padding:.5rem 1.2rem;border-radius:6px}
+.pagination .nav-links{font-size:1.8rem}
+.footer-nav-widgets-wrapper,#site-footer,.footer-top{background:var(--hp-ink);color:white;border-color:#3b3848}
+#site-footer a,.footer-nav-widgets-wrapper a{color:white}
+#site-footer a:hover,.footer-nav-widgets-wrapper a:hover{color:var(--hp-berry-light)}
+.menu-modal,.search-modal-inner{background:white;color:var(--hp-ink)}
+.menu-modal a,.menu-modal .toggle,.search-modal .toggle{color:var(--hp-berry)}
+body.blog hr.post-separator,body.archive hr.post-separator{display:none}
+@media(max-width:699px){#site-header .site-description{display:none}#site-content{padding:2rem 1.6rem 0}body.blog #site-content>article,body.archive #site-content>article{padding:2.4rem 1rem;margin-bottom:2.4rem}.entry-header{padding:1rem 0}.entry-title{font-size:3.2rem}.entry-content{font-size:1.7rem}.entry-categories a{font-size:1.1rem}.post-meta{font-size:1.2rem}.header-titles-wrapper{max-width:none;margin:0;padding:0 5rem}#site-header .custom-logo-link{padding:7px 10px}#site-header .custom-logo{width:145px;height:27px!important}}
