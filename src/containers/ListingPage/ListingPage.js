@@ -317,7 +317,7 @@ export class ListingPageComponent extends Component {
           text: `Contact info can't be shared until a booking is confirmed.
            To send the message, please remove the contact info.`,
           confirmButtonText: 'Edit Message',
-          confirmButtonColor: '#5cbfcc',
+          confirmButtonColor: 'var(--brandColor)',
         }).then(() => {
           return;
         });

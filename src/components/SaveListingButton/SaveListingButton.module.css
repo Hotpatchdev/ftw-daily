@@ -19,10 +19,10 @@
 }
 .button:hover {
   background: #fff3f7;
-  border-color: #ac2858;
+  border-color: var(--brandColor);
 }
 .button:focus-visible {
-  outline: 3px solid #ac2858;
+  outline: 3px solid var(--brandColor);
   outline-offset: 3px;
 }
 .button:disabled {
@@ -30,7 +30,7 @@
   cursor: wait;
 }
 .saved {
-  color: #ac2858;
+  color: var(--brandColor);
   background: #fff3f7;
 }
 .saved svg path {
@@ -49,8 +49,8 @@
   width: 230px;
   padding: 12px;
   background: white;
-  color: #9c1742;
-  border: 1px solid #9c1742;
+  color: var(--brandColorDark);
+  border: 1px solid var(--brandColorDark);
   border-radius: 8px;
   box-shadow: 0 4px 12px #0002;
   font-size: 13px;

@@ -38,9 +38,9 @@
 }
 .quick button[aria-pressed='true'],
 .tabs button[aria-pressed='true'] {
-  background: #ac2858;
+  background: var(--brandColor);
   color: white;
-  border-color: #ac2858;
+  border-color: var(--brandColor);
 }
 .hint {
   color: #79717b;
@@ -104,17 +104,17 @@
   cursor: default;
 }
 .day.selected {
-  background: #f8eaf0;
+  background: var(--brandColorLight);
   color: #8b6979;
 }
 .day.finish {
-  border-color: #c47f99;
-  color: #a12455;
+  border-color: var(--brandColor);
+  color: var(--brandColor);
 }
 .day.edge {
-  background: #ac2858;
+  background: var(--brandColor);
   color: white;
-  border-color: #ac2858;
+  border-color: var(--brandColor);
 }
 .day.other {
   background: #eae8e6;
@@ -150,8 +150,8 @@
 }
 .add {
   background: white;
-  color: #ac2858;
-  border: 1px solid #d4a1b4;
+  color: var(--brandColor);
+  border: 1px solid var(--brandColor);
   border-radius: 9px;
   padding: 11px;
   width: 100%;

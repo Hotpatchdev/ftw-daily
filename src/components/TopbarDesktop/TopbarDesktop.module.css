@@ -451,13 +451,13 @@
   margin: 15px 8px 15px 8px;
   text-align: center;
   /* color: var(--matterColor); */
-  background-color: #5cbfcc;
+  background-color: var(--brandColor);
   color: #fff;
 
   &:hover,
   &:focus {
     background-color: #fff;
-    color: #5cbfcc;
+    color: var(--brandColor);
     font-weight: 700;
   }
 
@@ -469,6 +469,9 @@
 
 .root { background: #1d1c2e; }
 .inboxLink, .loginLink, .createListingLink { color: #fff; }
-.signup { background: #ac2858; color: #fff; border-radius: 6px; }
-.categoriesBtn { background: #ac2858; color: #fff; border-radius: 6px; }
-.categoriesBtn:hover, .categoriesBtn:focus { background: #8a1d45; color: #fff; }
+.signup { background: var(--brandColor); color: #fff; border-radius: 6px; }
+.categoriesBtn { background: var(--brandColor); color: #fff; border-radius: 6px; }
+.categoriesBtn:hover, .categoriesBtn:focus { background: var(--brandColorDark); color: #fff; }
+
+/* The approved berry logo needs a light surface against the dark navigation. */
+.logoLink { background: var(--matterColorLight); }

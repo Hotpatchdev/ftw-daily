@@ -63,11 +63,11 @@
   margin: 0;
   padding: 14px;
   border-radius: 10px;
-  background: #faf6f0;
+  background: var(--brandCanvasColor);
 }
 .label {
   display: block;
-  color: #9c2353;
+  color: var(--brandColor);
   font-size: 12px;
   line-height: 1.5;
   font-weight: 700;
@@ -92,7 +92,7 @@
 .field input:focus,
 .dateToggle:focus-visible,
 .links a:focus-visible {
-  outline: 2px solid #ac2858;
+  outline: 2px solid var(--brandColor);
   outline-offset: 4px;
 }
 .location {
@@ -146,14 +146,14 @@
   min-height: 52px;
   border: 0;
   border-radius: 9px;
-  background: #ac2858;
+  background: var(--brandColor);
   color: white;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
 .submit:hover {
-  background: #8a1d45;
+  background: var(--brandColorDark);
 }
 .submit:focus-visible {
   outline: 3px solid #1d1c2e;

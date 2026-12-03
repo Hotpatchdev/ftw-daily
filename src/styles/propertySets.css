@@ -455,12 +455,12 @@
   --marketplaceButtonStylesPrimary {
     @apply --marketplaceButtonStyles;
 
-    background-color: var(--successColor);
+    background-color: var(--brandColor);
     color: var(--matterColorLight);
 
     &:hover,
     &:focus {
-      background-color: var(--successColorDark);
+      background-color: var(--brandColorDark);
     }
     &:disabled {
       background-color: var(--matterColorNegative);

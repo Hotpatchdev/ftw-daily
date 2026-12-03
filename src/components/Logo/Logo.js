@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import config from '../../config';
-import IconLogo from './IconLogo';
-import LogoImage from './hotpatch-logo-new.svg';
+import IconLogo from './VibrantIconLogo';
+import LogoImage from './hotpatch-logo-vibrant.svg';
 import css from './Logo.module.css';
 
 const Logo = props => {

@@ -77,7 +77,7 @@
   & input:focus-visible,
   & select:focus-visible,
   & summary:focus-visible {
-    outline: 3px solid #007f89;
+    outline: 3px solid var(--brandColor);
     outline-offset: 3px;
   }
 }
@@ -107,7 +107,7 @@
   font-size: 28px !important;
 }
 .reset {
-  color: #00757e;
+  color: var(--brandColor);
   text-decoration: underline;
   border: 0;
   background: transparent;
@@ -142,8 +142,8 @@
     flex-shrink: 0;
     border: 0;
     border-radius: 8px;
-    background: #fceef4;
-    color: #ac2858;
+    background: var(--brandColorLight);
+    color: var(--brandColor);
     text-transform: uppercase;
     font-size: 11px;
     font-weight: 600;
@@ -154,8 +154,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #fceef4;
-  color: #ac2858;
+  background: var(--brandColorLight);
+  color: var(--brandColor);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -198,7 +198,7 @@
   margin-top: 12px;
 }
 .save {
-  background: #ac2858;
+  background: var(--brandColor);
   color: white;
   border: 0;
   border-radius: 6px;
@@ -207,7 +207,7 @@
 }
 .textButton {
   background: transparent;
-  color: #9d2350;
+  color: var(--brandColor);
   text-decoration: underline;
   border: 0;
   padding: 10px 12px 10px 0;
@@ -265,7 +265,7 @@
   background: #ddd;
 }
 .selectedBar {
-  background: #c31360;
+  background: var(--brandColor);
 }
 .sliders {
   position: relative;
@@ -284,7 +284,7 @@
   background: #ddd;
 }
 .selectedTrack {
-  background: #c31360;
+  background: var(--brandColor);
 }
 .sliders input {
   position: absolute;
@@ -304,7 +304,7 @@
     -webkit-appearance: none;
     width: 24px;
     height: 24px;
-    border: 2px solid #c31360;
+    border: 2px solid var(--brandColor);
     background: white;
     border-radius: 50%;
     pointer-events: auto;
@@ -313,7 +313,7 @@
   &::-moz-range-thumb {
     width: 22px;
     height: 22px;
-    border: 2px solid #c31360;
+    border: 2px solid var(--brandColor);
     background: white;
     border-radius: 50%;
     pointer-events: auto;
@@ -370,9 +370,9 @@
   min-height: 42px;
 }
 .chips button[aria-pressed='true'] {
-  background: #bb155a;
+  background: var(--brandColor);
   color: white;
-  border-color: #bb155a;
+  border-color: var(--brandColor);
 }
 .disclosure {
   background: white;
@@ -439,12 +439,12 @@
   height: 18px;
   flex-shrink: 0;
   margin: 0;
-  accent-color: #bb155a;
+  accent-color: var(--brandColor);
 }
 .showMore {
   display: block;
   background: transparent;
-  color: #ac2858;
+  color: var(--brandColor);
   border: 0;
   padding: 8px 0;
   font-size: 12px !important;
@@ -461,7 +461,7 @@
 .footer button {
   width: 100%;
   min-height: 46px;
-  background: #bb155a;
+  background: var(--brandColor);
   color: white;
   border: 0;
   border-radius: 8px;

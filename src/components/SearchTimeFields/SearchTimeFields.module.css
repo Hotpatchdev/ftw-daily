@@ -48,20 +48,20 @@
   padding: 10px 12px;
   border-radius: 24px;
   border: 1px solid transparent;
-  background: #faf2ed;
-  color: #a12455;
+  background: var(--brandCanvasColor);
+  color: var(--brandColor);
   font-size: 12px;
   cursor: pointer;
 }
 .choices button[aria-pressed='true'] {
-  border-color: #a12455;
+  border-color: var(--brandColor);
   background: #f7e3ed;
 }
 .reset {
   padding: 10px 0;
   background: transparent;
   border: 0;
-  color: #286a72;
+  color: var(--brandColor);
   text-decoration: underline;
   font-size: 13px;
   cursor: pointer;
@@ -69,6 +69,6 @@
 .root button:focus-visible,
 .root input:focus-visible,
 .root select:focus-visible {
-  outline: 2px solid #286a72;
+  outline: 2px solid var(--brandColor);
   outline-offset: 2px;
 }

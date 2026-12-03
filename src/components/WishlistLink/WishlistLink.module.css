@@ -12,7 +12,7 @@
   white-space: nowrap;
 }
 .link:hover {
-  color: #f4bed0;
+  color: var(--brandColorLight);
   text-decoration: none;
 }
 .link:focus-visible {

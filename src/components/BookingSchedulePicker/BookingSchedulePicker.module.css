@@ -20,7 +20,7 @@
   display: flex;
   padding: 4px;
   gap: 4px;
-  background: #f5f1ee;
+  background: var(--brandCanvasColor);
   border-radius: 12px;
 }
 .switch button {
@@ -35,7 +35,7 @@
 }
 .switch button[aria-pressed='true'] {
   background: white;
-  color: #a12455;
+  color: var(--brandColor);
   box-shadow: 0 2px 5px #29142214;
 }
 .columns {
@@ -78,7 +78,7 @@
   cursor: pointer;
 }
 .days button[aria-pressed='true'] {
-  background: #b42059;
+  background: var(--brandColor);
   color: white;
 }
 .root button:disabled {
@@ -93,7 +93,7 @@
 }
 .suggestion {
   font-size: 12px;
-  color: #a12455;
+  color: var(--brandColor);
   line-height: 1.6;
   margin: 12px 0;
 }
@@ -123,7 +123,7 @@
   border: 0;
   padding: 8px 0;
   background: transparent;
-  color: #286a72;
+  color: var(--brandColor);
   text-decoration: underline;
   font-size: 12px;
 }
@@ -176,7 +176,7 @@
 }
 .root button:focus-visible,
 .root input:focus-visible {
-  outline: 2px solid #286a72;
+  outline: 2px solid var(--brandColor);
   outline-offset: 2px;
 }
 @media (min-width: 700px) {

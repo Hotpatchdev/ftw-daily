@@ -175,7 +175,7 @@
     align-items: center;
     width: 100%;
     height: var(--DateRangeController_selectionHeight);
-    background-color: var(--successColor);
+    background-color: var(--brandColor);
     color: var(--matterColorLight);
   }
 
@@ -190,7 +190,7 @@
     align-items: center;
     width: 100%;
     height: var(--DateRangeController_selectionHeight);
-    background-color: var(--successColor);
+    background-color: var(--brandColor);
     color: var(--matterColorLight);
     border-top-left-radius: calc(var(--DateRangeController_selectionHeight) / 2);
     border-bottom-left-radius: calc(var(--DateRangeController_selectionHeight) / 2);
@@ -206,7 +206,7 @@
     align-items: center;
     width: 100%;
     height: var(--DateRangeController_selectionHeight);
-    background-color: var(--successColor);
+    background-color: var(--brandColor);
     color: var(--matterColorLight);
     border-top-right-radius: calc(var(--DateRangeController_selectionHeight) / 2);
     border-bottom-right-radius: calc(var(--DateRangeController_selectionHeight) / 2);
@@ -219,7 +219,7 @@
     align-items: center;
     width: 100%;
     height: var(--DateRangeController_selectionHeight);
-    background-color: var(--successColor);
+    background-color: var(--brandColor);
     color: var(--matterColorLight);
   }
 
@@ -229,7 +229,7 @@
     align-items: center;
     width: 100%;
     height: var(--DateRangeController_selectionHeight);
-    background-color: var(--successColor);
+    background-color: var(--brandColor);
     color: var(--matterColorLight);
     transition: all 0.2s ease-out;
   }

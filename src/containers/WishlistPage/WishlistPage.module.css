@@ -25,7 +25,7 @@
   line-height: 1.6;
 }
 .eyebrow {
-  color: #ac2858;
+  color: var(--brandColor);
   font-size: 12px;
   letter-spacing: 0.16em;
   font-weight: 700;
@@ -33,9 +33,9 @@
 .browse {
   display: inline-block;
   padding: 12px 18px;
-  border: 1px solid #ac2858;
+  border: 1px solid var(--brandColor);
   border-radius: 8px;
-  color: #ac2858;
+  color: var(--brandColor);
   background: #fff;
   font-size: 14px;
   white-space: nowrap;
@@ -60,7 +60,7 @@
   max-width: 600px;
   text-align: center;
   border-radius: 20px;
-  background: #faf6f0;
+  background: var(--brandCanvasColor);
 }
 .empty h2 {
   font-size: 26px;
@@ -74,12 +74,12 @@
   display: inline-block;
   margin-top: 20px;
   padding: 14px 24px;
-  background: #ac2858;
+  background: var(--brandColor);
   color: #fff;
   border-radius: 8px;
 }
 .primary:hover {
-  background: #8a1d45;
+  background: var(--brandColorDark);
   color: #fff;
   text-decoration: none;
 }
@@ -87,7 +87,7 @@
   margin-top: 36px;
   padding: 24px;
   border-radius: 12px;
-  background: #faf6f0;
+  background: var(--brandCanvasColor);
 }
 .unavailable h2 {
   font-size: 20px;
@@ -101,7 +101,7 @@
   border-bottom: 1px solid #e7e0da;
 }
 .error {
-  color: #9c1742;
+  color: var(--brandColorDark);
 }
 .comparisonControls {
   display: flex;
@@ -118,9 +118,9 @@
 }
 .compareButton {
   padding: 12px 18px;
-  background: #ac2858;
+  background: var(--brandColor);
   color: #fff;
-  border: 1px solid #ac2858;
+  border: 1px solid var(--brandColor);
   border-radius: 8px;
   font-size: 14px;
 }
@@ -148,7 +148,7 @@
   width: 18px;
   height: 18px;
   margin: 2px 0 0;
-  accent-color: #ac2858;
+  accent-color: var(--brandColor);
 }
 .compareChoice input:focus-visible {
   outline: 3px solid #1d1c2e;

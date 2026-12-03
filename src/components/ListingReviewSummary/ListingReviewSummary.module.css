@@ -11,7 +11,7 @@
 }
 
 .star {
-  color: #ac2858;
+  color: var(--brandColor);
   vertical-align: -1px;
   margin-right: 5px;
 }

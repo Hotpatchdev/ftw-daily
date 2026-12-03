@@ -172,7 +172,7 @@
   color: #1d1c2e;
 }
 .amenityGroup summary:focus-visible {
-  outline: 2px solid #ac2858;
+  outline: 2px solid var(--brandColor);
   outline-offset: 2px;
 }
 .amenityGroup ul {

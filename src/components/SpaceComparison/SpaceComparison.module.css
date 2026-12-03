@@ -10,7 +10,7 @@
   border-radius: 12px;
 }
 .scroll:focus-visible {
-  outline: 3px solid #ac2858;
+  outline: 3px solid var(--brandColor);
   outline-offset: 3px;
 }
 .table {
@@ -32,14 +32,14 @@
 }
 .table th {
   font-weight: 600;
-  background: #faf6f0;
+  background: var(--brandCanvasColor);
 }
 .table td {
   background: #fff;
   font-size: 14px;
 }
 .table a {
-  color: #ac2858;
+  color: var(--brandColor);
 }
 .table thead th {
   font-size: 18px;

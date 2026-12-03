@@ -57,7 +57,7 @@ const FieldMultiSelectComponent = props => {
       borderRadius: '0px',
       borderRight: 'none',
       backgroundColor: 'none',
-      borderBottomColor: disabled ? 'grey' : hasError ? 'red' : input.value ? '#6BDE98' : 'orange',
+      borderBottomColor: disabled ? 'var(--matterColorAnti)' : hasError ? 'var(--failColor)' : input.value ? 'var(--successColor)' : 'var(--matterColorAnti)',
       "&:hover": {
         ...provided,
         minHeight: 65,
@@ -68,7 +68,7 @@ const FieldMultiSelectComponent = props => {
         widht: '100%',
         borderRight: 'none',
         borderRadius: '0px',
-        borderBottomColor: state.disabled ? 'grey' : state.hasError ? 'red' : input.value ? '#6BDE98' : 'orange',
+        borderBottomColor: state.disabled ? 'var(--matterColorAnti)' : state.hasError ? 'var(--failColor)' : input.value ? 'var(--successColor)' : 'var(--matterColorAnti)',
       }
     })},
     placeholder: (provided, state) => {

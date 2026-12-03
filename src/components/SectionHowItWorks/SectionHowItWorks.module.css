@@ -60,7 +60,7 @@
 
 .layer {
     width: 100%;
-    background-color: #ebf7fc;
+    background-color: var(--brandColorLight);
     transition: 0.3s ease all;
     z-index: 1;
 }
@@ -105,7 +105,7 @@
 }
 
 .tglButton .checkbox:checked ~ .layer{
-    background-color: #ffedf6;
+    background-color: var(--brandColorLight);
     transform: rotateZ(180deg);
 }
 

@@ -13,7 +13,7 @@
   margin: 24px 0;
 }
 .back {
-  color: #ac2858;
+  color: var(--brandColor);
   text-decoration: underline;
 }
 .controls {
@@ -50,7 +50,7 @@
   font-size: 14px;
 }
 .retry {
-  background: #ac2858;
+  background: var(--brandColor);
   color: #fff;
   border: 0;
   border-radius: 8px;

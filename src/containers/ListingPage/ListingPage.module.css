@@ -503,7 +503,7 @@ a.keyDetail { text-decoration: underline; }
   @apply --marketplaceLinkStyles;
   @apply --marketplaceH5FontStyles;
   margin: 0;
-  color:#ac2858;
+  color:var(--brandColor);
   font-weight:600;
 }
 

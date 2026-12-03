@@ -37,7 +37,7 @@
   padding: 12px;
   border: 0;
   border-radius: 8px;
-  background: #b42059;
+  background: var(--brandColor);
   color: white;
   margin-top: 10px;
   cursor: pointer;
@@ -48,7 +48,7 @@
 }
 .root a {
   font-size: 13px;
-  color: #286a72;
+  color: var(--brandColor);
   text-decoration: underline;
 }
 .error {

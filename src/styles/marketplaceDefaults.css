@@ -3,27 +3,20 @@
 @import './propertySets.css';
 
 :root {
-  /* pink */
-  --marketplaceColor: #ffabd7;
-  /* yellow */
-  /* --marketplaceColorLight: #fff5a6; */
-  /* slghtly lighter pink */
-  /* --marketplaceColorLight: #ffc9e6; */
-  --marketplaceColorLight: #ffabd7;
-  /* green */
-  --marketplaceColorGreen: #8eff8c;
-  /* blue */
-  --marketplaceColorDark: #5cbfcc;
-
-  /* Used with inline CSS SVGs */
-  --marketplaceColorEncoded: %23c0392b;
+  /* HotPatch brand colours. Keep action colours consistent across the app. */
+  --brandColor: #ac2858;
+  --brandColorDark: #872044;
+  --brandColorLight: #f8e9ef;
+  --brandCanvasColor: #faf7f8;
+  --brandFocusColor: rgba(172, 40, 88, 0.25);
+  --marketplaceColor: var(--brandColor);
+  --marketplaceColorLight: var(--brandColorLight);
+  --marketplaceColorDark: var(--brandColorDark);
+  --marketplaceColorEncoded: %23ac2858;
 
   --successColor: #6bde98;
   --successColorDark: #59ba7f;
   --successColorLight: #96e7b6;
-  /* --successColor: #8eff8c;
-  --successColorDark: #6ac269;
-  --successColorLight: #aaf7a8; */
   --failColor: #ef7171;
   --failColorLight: #f39a9a;
   --attentionColor: #edc56e;
@@ -40,8 +33,8 @@
 
   --matterColorLightTransparent: rgba(255, 255, 255, 0.65);
 
-  --customBlue: #aeecf4;
-  --customDarkBlue: #4bb8c5;
+  --customBlue: var(--brandColorLight);
+  --customDarkBlue: var(--brandColor);
   --matterColorDarkCustom: #111111;
 
   /* ================ Font ================ */
@@ -300,9 +293,9 @@ textarea {
 }
 
 .swal2-actions > button {
-  background-color: #ffabd7 !important;
+  background-color: var(--brandColor) !important;
 }
 
 .swal2-actions > button:focus {
-  box-shadow: 0 0 0 3px #ffabd674 !important;
+  box-shadow: 0 0 0 3px var(--brandFocusColor) !important;
 }

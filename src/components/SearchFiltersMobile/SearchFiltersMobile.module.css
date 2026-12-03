@@ -233,24 +233,24 @@
 
 /* Calmer, higher-contrast filter surfaces from the discovery prototype. */
 .filtersWrapper {
-  background: #faf6f0;
+  background: var(--brandCanvasColor);
   border-radius: 14px;
   padding: 20px;
 }
 .filtersButton,
 .filtersButtonSelected {
-  background: #ac2858;
+  background: var(--brandColor);
   color: #fff;
-  border-color: #ac2858;
+  border-color: var(--brandColor);
   border-radius: 8px;
 }
 .resetAllButton {
-  color: #086c75;
+  color: var(--brandColor);
 }
 
 .priorityFilters {
   padding: 0 20px;
-  background: #faf6f0;
+  background: var(--brandCanvasColor);
   border-radius: 14px;
   margin-bottom: 20px;
 }
@@ -262,10 +262,10 @@
   color: #1d1c2e;
 }
 .showListingsButton {
-  background: #ac2858;
+  background: var(--brandColor);
   color: #fff;
   border-radius: 8px;
 }
 .showListingsButton:hover {
-  background: #8a1d45;
+  background: var(--brandColorDark);
 }

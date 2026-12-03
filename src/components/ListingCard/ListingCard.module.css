@@ -14,7 +14,7 @@
 
 .link { display: flex; flex-direction: column; flex-grow: 1; color: inherit; }
 .link:hover { text-decoration: none; }
-.link:focus-visible { outline: 3px solid #ac2858; outline-offset: -3px; }
+.link:focus-visible { outline: 3px solid var(--brandColor); outline-offset: -3px; }
 .save { position: absolute; right: 12px; top: 12px; z-index: 1; }
 
 .threeToTwoWrapper {
@@ -144,7 +144,7 @@
   box-shadow: 0 4px 20px #1d1c2e08;
 }
 .root:focus-visible {
-  outline: 3px solid #ac2858;
+  outline: 3px solid var(--brandColor);
   outline-offset: 4px;
 }
 .threeToTwoWrapper {
@@ -184,7 +184,7 @@
   border-top: 1px solid #eee8e4;
 }
 .priceValue {
-  color: #ac2858;
+  color: var(--brandColor);
   font-size: 22px;
 }
 .minimum { margin: 4px 0 8px; font-size: 12px; line-height: 1.5; color: #605b57; }

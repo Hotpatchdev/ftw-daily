@@ -43,7 +43,7 @@
 }
 
 .primaryButton.inProgress:disabled {
-  background-color: var(--successColor);
+  background-color: var(--brandColor);
 }
 
 .secondaryButton.inProgress:disabled {
@@ -59,7 +59,7 @@
 }
 
 .primaryButton.ready:disabled {
-  background-color: var(--successColor);
+  background-color: var(--brandColor);
 }
 
 .secondaryButton.ready:disabled {

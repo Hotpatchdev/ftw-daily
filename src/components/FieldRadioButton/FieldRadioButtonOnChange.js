@@ -25,7 +25,7 @@ const FieldRadioButtonComponentOnChange = props => {
               {...input}
               id={id}
               className={css.inputCheck}
-              style={{ width: '20px', height: '20px', border: '2px solid pink' }}
+              style={{ width: '20px', height: '20px', border: '2px solid var(--brandColor)' }}
             />
 
             <label htmlFor={id} className={`${css.label} ${labelCss}`}>
