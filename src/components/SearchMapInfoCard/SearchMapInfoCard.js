@@ -15,7 +15,7 @@ import { types as sdkTypes } from '../../util/sdkLoader';
 const { Money } = sdkTypes;
 
 // ListingCard is the listing info without overlayview or carousel controls
-const ListingCard = props => {
+export const ListingCard = props => {
   const { className, clickHandler, intl, isInCarousel, listing, urlToListing, activePrice } = props;
 
   const { title } = listing.attributes;
@@ -24,9 +24,9 @@ const ListingCard = props => {
 
   const {key: priceType, value: {amount, currency}} = getLowestPrice(listing, activePrice);
 
-  const formattedPrice = amount && currency && (currency === config.currency || currency === config.additionalCurrency) ? formatMoney(intl, new Money(amount, currency)) : config.currency;
+  const formattedPrice = amount != null && currency && [config.currency, config.additionalCurrency, config.additionalCurrencyEuro].includes(currency) ? formatMoney(intl, new Money(amount, currency)) : currency || '';
 
-  const unitTranslation = amount && currency ? ` / ${intl.formatMessage({id: `SearchMapInfoCard.${priceType}`})}` : '';
+  const unitTranslation = amount != null && currency ? ` / ${intl.formatMessage({id: `SearchMapInfoCard.${priceType}`})}` : '';
 
   const firstImage = listing.images && listing.images.length > 0 ? listing.images[0] : null;
 

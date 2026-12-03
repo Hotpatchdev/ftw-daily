@@ -44,7 +44,7 @@ export const WishlistPageComponent = ({
       history.replace({ ...location, search: query.toString() });
     }
   }, [loaded, history, location]);
-  const available = ids.map(id => listings.find(listing => listing.id.uuid === id)).filter(Boolean);
+  const available = ids.slice().reverse().map(id => listings.find(listing => listing.id.uuid === id)).filter(Boolean);
   const selectedAvailable = selected.filter(id =>
     available.some(listing => listing.id.uuid === id)
   );

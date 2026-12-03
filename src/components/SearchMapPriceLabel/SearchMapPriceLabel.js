@@ -12,12 +12,14 @@ import { types as sdkTypes } from '../../util/sdkLoader';
 
 const { Money } = sdkTypes;
 
-class SearchMapPriceLabel extends Component {
+export class SearchMapPriceLabel extends Component {
   shouldComponentUpdate(nextProps) {
     const currentListing = ensureListing(this.props.listing);
     const nextListing = ensureListing(nextProps.listing);
     const isSameListing = currentListing.id.uuid === nextListing.id.uuid;
-    const hasSamePrice = currentListing.attributes.price === nextListing.attributes.price;
+    const hasSamePrice = currentListing.attributes.price === nextListing.attributes.price
+      && currentListing.attributes.publicData === nextListing.attributes.publicData
+      && this.props.activePrice === nextProps.activePrice;
     const hasSameActiveStatus = this.props.isActive === nextProps.isActive;
     const hasSameRefreshToken =
       this.props.mapComponentRefreshToken === nextProps.mapComponentRefreshToken;
@@ -36,9 +38,9 @@ class SearchMapPriceLabel extends Component {
 
     const {key: priceType, value: {amount, currency}} = getLowestPrice(listing, activePrice);
 
-    const formattedPrice = amount && currency && (currency === config.currency || currency === config.additionalCurrency) ? formatMoney(intl, new Money(amount, currency)) : config.currency;
+    const formattedPrice = amount != null && currency && [config.currency, config.additionalCurrency, config.additionalCurrencyEuro].includes(currency) ? formatMoney(intl, new Money(amount, currency)) : currency || '';
 
-    const unitTranslation = amount && currency ? ` / ${intl.formatMessage({id: `SearchMapPriceLabel.${priceType}`})}` : '';
+    const unitTranslation = amount != null && currency ? ` / ${intl.formatMessage({id: `SearchMapPriceLabel.${priceType}`})}` : '';
 
     const classes = classNames(rootClassName || css.root, className);
     const priceLabelClasses = classNames(css.priceLabel, { [css.priceLabelActive]: isActive });

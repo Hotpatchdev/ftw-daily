@@ -50,6 +50,7 @@ const redirectToURLWithoutModalState = (props, modalStateParam) => {
 
 const GenericError = props => {
   const { show } = props;
+  if (!show) return null;
   const classes = classNames(css.genericError, {
     [css.genericErrorVisible]: show,
   });
