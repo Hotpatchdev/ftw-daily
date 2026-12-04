@@ -3,6 +3,7 @@
 .root {
   position: relative;
   isolation: isolate;
+  z-index: 1;
   color: #fff;
   background: #1d1c2e;
 }
@@ -71,7 +72,8 @@
   font-size: 12px;
   line-height: 1.5;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin: 0 0 6px;
+  padding: 0;
 }
 .field input {
   width: 100%;
@@ -79,7 +81,11 @@
   border: 0;
   border-radius: 4px;
   background: transparent;
+  height: 36px;
+  margin: 0;
   padding: 6px 0;
+  font-family: var(--fontFamily);
+  font-weight: 400;
   color: #1d1c2e;
   font-size: 15px;
   line-height: 1.5;
@@ -110,6 +116,9 @@
   right: -14px;
   top: 100%;
   z-index: 5;
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid #e8dfe4;
   background: white;
   border-radius: 8px;
   box-shadow: 0 8px 24px #0003;
@@ -125,7 +134,14 @@
   text-align: left;
   color: #575363;
   font-size: 15px;
+  line-height: 1.5;
+  font-family: var(--fontFamily);
   font-weight: 400;
+}
+.dateToggle > span:last-child {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
 }
 .dates {
   display: grid;
@@ -212,4 +228,31 @@
 
 .locationIcon {
   display: none;
+}
+
+/* Keep homepage suggestions readable on the light dropdown surface. */
+.field:focus-within { z-index: 2; }
+.field .predictions ul { margin: 0; padding: 6px 0; }
+.field .predictions li {
+  color: #1d1c2e;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  border: 0;
+  border-radius: 0;
+}
+.field .predictions li:hover,
+.field .predictions li[class] {
+  color: var(--brandColorDark);
+  background: var(--brandColorLight);
+  border: 0;
+  border-radius: 0;
+}
+.field .predictions span { margin: 0; font: inherit; }
+.field .predictions svg { display: inline-block; }
+.field .attribution {
+  position: static;
+  margin: 8px 0 12px;
+  background-position: center;
 }

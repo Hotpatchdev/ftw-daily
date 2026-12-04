@@ -48,7 +48,7 @@ const SectionHero = ({ rootClassName, className, history }) => {
                   name="keywords"
                   component="input"
                   type="search"
-                  placeholder="What do you need the space for?"
+                  placeholder="Activity or Patch type"
                 />
               </label>
               <div className={css.field}>
@@ -67,7 +67,8 @@ const SectionHero = ({ rootClassName, className, history }) => {
                       iconClassName={css.locationIcon}
                       inputClassName={css.locationInput}
                       predictionsClassName={css.predictions}
-                      placeholder="City, postcode or neighbourhood"
+                      predictionsAttributionClassName={css.attribution}
+                      placeholder="City or postcode"
                       closeOnBlur
                     />
                   )}
@@ -90,7 +91,7 @@ const SectionHero = ({ rootClassName, className, history }) => {
                   <span>
                     {values.startDate
                       ? `${values.startDate} — ${values.endDate || 'Choose end date'}`
-                      : 'Choose your dates (optional)'}
+                      : 'Add dates (optional)'}
                   </span>
                 </button>
                 {showDates ? (
