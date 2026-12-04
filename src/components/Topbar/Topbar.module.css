@@ -281,5 +281,5 @@
 .menuIcon { fill: #fff; }
 .searchMenuIcon { stroke: #fff; }
 
-.home { height: auto; width: auto; flex: 1; max-width: 180px; padding: 7px 10px; margin: 0 8px; background: var(--matterColorLight); border-radius: 5px; }
+.home { height: auto; width: auto; flex: 1; max-width: 180px; padding: 7px 10px; margin: 0 8px; background: transparent; border-radius: 5px; }
 .home img { display: block; width: 100%; max-width: 160px; height: 24px; object-fit: contain; }

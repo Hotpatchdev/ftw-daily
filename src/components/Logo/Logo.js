@@ -4,7 +4,7 @@ import classNames from 'classnames';
 
 import config from '../../config';
 import IconLogo from './VibrantIconLogo';
-import LogoImage from './hotpatch-logo-vibrant.svg';
+import LogoImage from './hotpatch-logo-vibrant.png';
 import css from './Logo.module.css';
 
 const Logo = props => {

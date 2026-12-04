@@ -473,5 +473,4 @@
 .categoriesBtn { background: var(--brandColor); color: #fff; border-radius: 6px; }
 .categoriesBtn:hover, .categoriesBtn:focus { background: var(--brandColorDark); color: #fff; }
 
-/* The approved berry logo needs a light surface against the dark navigation. */
-.logoLink { background: var(--matterColorLight); }
+.logoLink { background: transparent; }
