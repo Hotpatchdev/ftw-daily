@@ -5,6 +5,23 @@ const { types } = require('sharetribe-flex-sdk');
 const listing = count => ({ attributes: { price: new types.Money(2000, 'GBP'), publicData: { minBooking: { minBookingType: 'hourlyMinBooking', minBookingCount: count } } } });
 const booking = { startDate: new Date('2027-02-01T09:00Z'), endDate: new Date('2027-02-01T15:00Z'), type: 'price' };
 
+it('rejects off-grid hourly pricing requests even when submitted directly', () => {
+  ['2027-02-01T14:02Z', '2027-02-01T14:15Z', '2027-02-01T14:30:01Z', '2027-02-01T14:30:00.001Z'].forEach(endDate => {
+    expect(() => transactionLineItems(listing(1), { ...booking, endDate })).toThrow('30-minute steps');
+  });
+  expect(() => transactionLineItems(listing(1), { ...booking, startDate: '2027-02-01T09:02Z' })).toThrow('30-minute steps');
+  expect(transactionLineItems(listing(1), { ...booking, startDate: '2027-02-01T12:30Z', endDate: '2027-02-01T13:30Z' })[0].quantity).toBe(1);
+  expect(transactionLineItems(listing(1), { ...booking, startDate: '2027-02-01T13:00Z', endDate: '2027-02-01T14:30Z' })[0].quantity).toBe(1.5);
+});
+
+it('checks the listing local clock rather than assuming UTC half-hours', () => {
+  const space = listing(1);
+  space.attributes.availabilityPlan = { timezone: 'Asia/Kathmandu' };
+  const local = { ...booking, startDate: '2027-02-01T07:15Z', endDate: '2027-02-01T08:45Z' };
+  expect(transactionLineItems(space, local)[0].quantity).toBe(1.5);
+  expect(() => transactionLineItems(space, { ...local, startDate: '2027-02-01T07:00Z' })).toThrow('30-minute steps');
+});
+
 it('prices a valid individual session using the actual listing rate', () => {
   const items = transactionLineItems(listing(5), booking);
   expect(items[0].quantity).toBe(6);

@@ -3,6 +3,7 @@ import { shallow } from 'enzyme';
 import '../../util/test-helpers';
 import BookingSchedulePicker from './BookingSchedulePicker';
 import SearchTimeFields from '../SearchTimeFields/SearchTimeFields';
+import BookingTimeSelect from '../SearchTimeFields/BookingTimeSelect';
 
 const value = { unit: 'hourly', days: ['2027-02-01', '2027-02-03'], start: '09:00', end: '15:00', timeZone: 'Europe/London', same: true, overrides: {} };
 const labelledButton = (wrapper, label) => wrapper.find('button').filterWhere(button => button.prop('aria-label') === label);
@@ -37,7 +38,7 @@ it('selects every day between the first and last date in range mode', () => {
 it('edits one session without changing the other selected dates', () => {
   const onChange = jest.fn();
   const wrapper = shallow(<BookingSchedulePicker value={{ ...value, same: false }} onChange={onChange} />);
-  wrapper.find('input').filterWhere(input => input.prop('aria-label') === 'To time on 2027-02-03').simulate('input', { target: { value: '17:00' } });
+  wrapper.find(BookingTimeSelect).filterWhere(input => input.prop('aria-label') === 'To time on 2027-02-03').simulate('change', { target: { value: '17:00' } });
   expect(onChange.mock.calls[0][0].overrides).toEqual({ '2027-02-03': { start: '09:00', end: '17:00' } });
 });
 
@@ -62,7 +63,7 @@ it('suggests a minimum finish after a start-time change, while preserving an exp
 it('suggests each individual session finish without changing other session overrides', () => {
   const onChange=jest.fn();
   const wrapper=shallow(<BookingSchedulePicker value={{...value,same:false,end:'14:00',overrides:{'2027-02-03':{start:'09:00',end:'14:00'}}}} onChange={onChange} minimum={{hours:5}} />);
-  wrapper.find('input').filterWhere(input=>input.prop('aria-label')==='From time on 2027-02-03').simulate('input',{target:{value:'10:00'}});
+  wrapper.find(BookingTimeSelect).filterWhere(input=>input.prop('aria-label')==='From time on 2027-02-03').simulate('change',{target:{value:'10:00'}});
   expect(onChange.mock.calls[0][0].overrides['2027-02-03']).toEqual({start:'10:00',end:'15:00'});
 });
 

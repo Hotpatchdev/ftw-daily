@@ -4,6 +4,16 @@ const schedule = { unit: 'hourly', days: ['2027-02-01', '2027-02-03'], start: '0
 const listing = (type, count) => ({ attributes: { publicData: { minBooking: { minBookingType: type, minBookingCount: count } } } });
 const slot = (start, end, seats = 1) => ({ attributes: { start: new Date(start), end: new Date(end), seats } });
 
+it('requires half-hour boundaries for shared times and each separate session', () => {
+  expect(normaliseSchedule({ ...schedule, start: '12:30', end: '13:30' }).end).toBe('13:30');
+  expect(normaliseSchedule({ ...schedule, start: '13:00', end: '14:30' }).end).toBe('14:30');
+  ['14:02', '14:15', '14:45'].forEach(end => {
+    expect(() => normaliseSchedule({ ...schedule, end })).toThrow('30-minute steps');
+    expect(() => normaliseSchedule({ ...schedule, same: false, overrides: { '2027-02-03': { start: '09:00', end } } })).toThrow('30-minute steps');
+  });
+  expect(() => normaliseSchedule({ ...schedule, start: '09:02' })).toThrow('30-minute steps');
+});
+
 it('keeps non-consecutive sessions distinct and uses their selected time zone', () => {
   const value = { ...schedule, timeZone: 'America/New_York', same: false, overrides: { '2027-02-03': { start: '10:00', end: '16:00' } } };
   expect(scheduleIntervals(value).map(v => [v.start.toISOString(), v.end.toISOString()])).toEqual([

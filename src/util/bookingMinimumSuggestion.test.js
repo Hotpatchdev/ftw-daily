@@ -23,7 +23,9 @@ it('checks every selected day, time zone, bookings and pending availability', ()
 it('suggests 14:00 from 09:00 for a five-hour minimum and supports fractional hours', () => {
   expect(minimumFinishTime('09:00', hours(5))).toBe('14:00');
   expect(minimumFinishTime('09:00', hours(2.5))).toBe('11:30');
-  expect(minimumFinishTime('09:00', hours(2.01))).toBe('11:05');
+  expect(minimumFinishTime('09:00', hours(2.01))).toBe('11:30');
+  expect(minimumFinishTime('09:30', hours(1.25))).toBe('11:00');
+  expect(minimumFinishTime('09:02', hours(1))).toBeNull();
 });
 it('never rolls a same-day booking into the following day', () => {
   expect(minimumFinishTime('22:00', hours(5))).toBeNull();

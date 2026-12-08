@@ -1,5 +1,6 @@
 const moment = require('moment-timezone');
 const { readListingMinimum } = require('./bookingMinimum');
+const { validBookingTime, bookingTimeError } = require('./bookingTime');
 
 const MAX_SCHEDULE_DATES = 31;
 const PERIOD_TYPES = { pricePerWeek: 7, pricePerMonth: 30 };
@@ -70,11 +71,15 @@ const normaliseSchedule = value => {
     schedule.timeZone = data.timeZone;
     schedule.start = data.start;
     schedule.end = data.end;
+    if (!validBookingTime(data.start) || !validBookingTime(data.end))
+      throw new Error(bookingTimeError);
     if (!validScheduleTime(data.start) || !validScheduleTime(data.end) || data.end <= data.start)
       throw new Error('Choose an end time later than the start time.');
     if (!same) schedule.overrides = {};
     days.forEach(day => {
       const times = same ? data : (data.overrides || {})[day] || data;
+      if (!validBookingTime(times.start) || !validBookingTime(times.end))
+        throw new Error(bookingTimeError);
       if (
         !validScheduleTime(times.start) ||
         !validScheduleTime(times.end) ||

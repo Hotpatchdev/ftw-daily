@@ -1,5 +1,6 @@
 import React from 'react';
 import moment from 'moment-timezone';
+import BookingTimeSelect from './BookingTimeSelect';
 import css from './SearchTimeFields.module.css';
 
 export const quickTimes = [
@@ -18,22 +19,16 @@ const SearchTimeFields = ({ value, onChange, idPrefix, minimumEndTime }) => {
       <div className={css.fields}>
         <label>
           From time
-          <input
-            type="time"
+          <BookingTimeSelect
             value={startTime}
-            step="300"
-            onInput={event => onChange({ ...value, startTime: event.target.value })}
             onChange={event => onChange({ ...value, startTime: event.target.value })}
           />
         </label>
         <label>
           To time
-          <input
-            type="time"
+          <BookingTimeSelect
             value={endTime}
             min={minimumEndTime || undefined}
-            step="300"
-            onInput={event => onChange({ ...value, endTime: event.target.value })}
             onChange={event => onChange({ ...value, endTime: event.target.value })}
           />
         </label>

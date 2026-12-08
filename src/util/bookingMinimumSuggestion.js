@@ -1,16 +1,16 @@
 import moment from 'moment-timezone';
+import { BOOKING_TIME_STEP_MINUTES, validBookingTime } from './bookingTime';
 import {
-  validScheduleTime,
   validScheduleDate,
   scheduleInstant,
   MAX_SCHEDULE_DATES,
   slotsCoverSchedule,
 } from './bookingSchedule';
 
-// Match the existing five-minute time inputs; never round a host minimum down.
+// Suggest a selectable finish; never round a host minimum down.
 export const minimumFinishTime = (start, rule, days = [], timeZone = 'Europe/London') => {
-  if (!rule || !validScheduleTime(start)) return null;
-  const minutes = Math.ceil((rule.hours * 60) / 5) * 5;
+  if (!rule || !validBookingTime(start)) return null;
+  const minutes = Math.ceil((rule.hours * 60) / BOOKING_TIME_STEP_MINUTES) * BOOKING_TIME_STEP_MINUTES;
   if (!Number.isFinite(minutes) || minutes <= 0) return null;
   const wall = Number(start.slice(0, 2)) * 60 + Number(start.slice(3));
   if (!days.length) {

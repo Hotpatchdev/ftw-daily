@@ -1,4 +1,6 @@
 // Shared by search and the server's trusted-listing price calculation.
+const moment = require('moment-timezone');
+const { validBookingTime, bookingTimeError } = require('./bookingTime');
 const minimumTypes = {
   hourlyMinBooking: { unit: 'hours', multiplier: 1 },
   dailyMinBooking: { unit: 'days', multiplier: 1 },
@@ -35,6 +37,14 @@ const validateBookingMinimum = (listing, bookingData) => {
     throw new Error('Choose valid booking start and end times.');
   if (!['price', 'pricePerDay', 'pricePerWeek', 'pricePerMonth'].includes(type))
     throw new Error('Choose a valid booking unit.');
+  if (type === 'price') {
+    const timeZone = ((listing.attributes || {}).availabilityPlan || {}).timezone || 'Etc/UTC';
+    if (!moment.tz.zone(timeZone)) throw new Error('This Patch has an invalid booking time zone.');
+    const aligned = date =>
+      validBookingTime(moment(date).tz(timeZone).format('HH:mm')) &&
+      date.getUTCSeconds() === 0 && date.getUTCMilliseconds() === 0;
+    if (!aligned(start) || !aligned(end)) throw new Error(bookingTimeError);
+  }
   const rule = readListingMinimum(listing);
   if (rule && (end - start) / 3600000 < rule.hours)
     throw new Error(

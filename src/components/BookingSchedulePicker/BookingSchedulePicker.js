@@ -8,6 +8,7 @@ import {
   dateGroups,
 } from '../../util/bookingSchedule';
 import SearchTimeFields from '../SearchTimeFields/SearchTimeFields';
+import BookingTimeSelect from '../SearchTimeFields/BookingTimeSelect';
 import {
   minimumFinishTime,
   minimumDayCount,
@@ -436,9 +437,7 @@ const BookingSchedulePicker = ({
                   {['start', 'end'].map(key => (
                     <label key={key}>
                       {key === 'start' ? 'From' : 'To'}
-                      <input
-                        type="time"
-                        step="300"
+                      <BookingTimeSelect
                         min={
                           key === 'end'
                             ? finishFor(times.start, [day], schedule.timeZone) ||
@@ -447,7 +446,6 @@ const BookingSchedulePicker = ({
                         }
                         aria-label={`${key === 'start' ? 'From' : 'To'} time on ${day}`}
                         value={times[key]}
-                        onInput={event => editSession(day, key, event.target.value, times)}
                         onChange={event => editSession(day, key, event.target.value, times)}
                       />
                     </label>

@@ -18,7 +18,7 @@
   font-size: 12px;
   font-weight: 600;
 }
-.fields input,
+.fields select,
 .zone select {
   display: block;
   width: 100%;
