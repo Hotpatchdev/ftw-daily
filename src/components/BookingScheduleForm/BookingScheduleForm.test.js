@@ -5,6 +5,7 @@ import '../../util/test-helpers';
 import { BookingScheduleFormComponent } from './BookingScheduleForm';
 import BookingSchedulePicker from '../BookingSchedulePicker/BookingSchedulePicker';
 import BookingPeriodPicker from '../BookingPeriodPicker/BookingPeriodPicker';
+import { fetchListingScheduleSlots } from '../../util/scheduleSearch';
 
 const schedule = { unit: 'hourly', days: ['2027-02-01'], start: '09:00', end: '15:00', same: true, timeZone: 'Europe/London' };
 const listing = { id: { uuid: 'space' }, attributes: { price: { amount: 1000, currency: 'GBP' }, availabilityPlan: { timezone: 'America/New_York' }, publicData: { minBooking: { minBookingType: 'hourlyMinBooking', minBookingCount: 5 } } } };
@@ -14,6 +15,21 @@ let wrapper;
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => { if (wrapper) wrapper.unmount(); jest.useRealTimers(); });
 const settle = async () => { await act(async () => { jest.advanceTimersByTime(400); await Promise.resolve(); }); wrapper.update(); };
+it('loads the minimum hint through the real availability helper with a valid half-hour probe', async () => {
+  const p = props();
+  p.listing = { ...listing, id: { uuid: 'half-hour-availability-probe' } };
+  const slots = [{ id: { uuid: 'probe-slot' }, attributes: { start: '2027-02-01T09:00Z', end: '2027-02-01T17:00Z', seats: 1 } }];
+  const sdk = { timeslots: { query: jest.fn().mockResolvedValue({ data: { data: slots, meta: { totalItems: 1, totalPages: 1 } } }) } };
+  p.onLoadAvailability = (space, value, active) => fetchListingScheduleSlots(sdk, space, value, active);
+  act(() => { wrapper = mount(<BookingScheduleFormComponent {...p} initialSchedule={JSON.stringify(schedule)} />); });
+  await settle();
+  expect(sdk.timeslots.query).toHaveBeenCalledWith(expect.objectContaining({
+    start: new Date('2027-02-01T00:00Z'), end: new Date('2027-02-01T23:30Z'),
+  }));
+  expect(wrapper.text()).not.toContain('Availability could not be checked');
+  expect(wrapper.text()).toContain('Earliest finish: 14:00');
+  expect(wrapper.find(BookingSchedulePicker).prop('availabilitySlots')).toHaveLength(1);
+});
 it('waits for live slots before updating an automatic minimum finish', async () => {
   const p = props();
   let resolveSlots;
@@ -49,7 +65,7 @@ it('loads live availability separately from the chosen hours and discards a slow
   p.onLoadAvailability = jest.fn().mockImplementationOnce(() => new Promise(resolve => { resolveOld = resolve; })).mockResolvedValue([]);
   act(() => { wrapper = mount(<BookingScheduleFormComponent {...p} initialSchedule={JSON.stringify(schedule)} />); });
   await settle();
-  expect(p.onLoadAvailability.mock.calls[0][1]).toMatchObject({start:'00:00',end:'23:55',days:schedule.days,timeZone:schedule.timeZone});
+  expect(p.onLoadAvailability.mock.calls[0][1]).toMatchObject({start:'00:00',end:'23:30',days:schedule.days,timeZone:schedule.timeZone});
   act(() => { wrapper.find(BookingSchedulePicker).prop('onChange')({...schedule,days:['2027-02-03']}); });
   await settle();
   await act(async () => { resolveOld([{attributes:{start:'2027-02-01T09:00Z',end:'2027-02-01T17:00Z',seats:1}}]); await Promise.resolve(); });

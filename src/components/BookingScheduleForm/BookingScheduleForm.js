@@ -16,6 +16,7 @@ import {
   scheduleBookingGroups,
 } from '../../util/bookingSchedule';
 import { minimumFinishTime } from '../../util/bookingMinimumSuggestion';
+import { bookingTimes } from '../../util/bookingTime';
 import { quoteListingSchedule } from '../../util/bookingScheduleQuote';
 import { fetchListingScheduleSlots } from '../../util/scheduleSearch';
 import { parse, stringify } from '../../util/urlHelpers';
@@ -87,7 +88,8 @@ export const BookingScheduleFormComponent = ({
     const timer = setTimeout(() => {
       onLoadAvailability(listing, {
         unit: 'hourly', days: value.days, timeZone: value.timeZone,
-        same: true, start: '00:00', end: '23:55',
+        // Cover every selectable finish without submitting an off-grid sentinel.
+        same: true, start: '00:00', end: bookingTimes[bookingTimes.length - 1],
       }, () => active)
         .then(slots => { if (active) setAvailability({ key: availabilityKey, slots }); })
         .catch(() => { if (active) setAvailability({ key: availabilityKey, error: true }); });
