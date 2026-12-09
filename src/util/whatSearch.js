@@ -103,7 +103,7 @@ export const whatSelectionLabel = (value = {}, groups) => {
   const category = group
     ? group.label
     : keys.map(k => (all.find(o => o.key === k) || { label: k }).label).join(', ');
-  return [category, value.keywords && (category ? `Text: ${value.keywords}` : value.keywords)]
+  return [category, value.keywords && (category ? `Search: ${value.keywords}` : value.keywords)]
     .filter(Boolean)
     .join(' · ');
 };
@@ -140,10 +140,6 @@ export const whatSuggestions = (query, groups) => {
     }))
     .concat(ranked);
 };
-export const whatSearchError = value =>
-  value && value.query && value.query.trim()
-    ? 'Choose a category from the suggestions, or select listing text search.'
-    : null;
 export const applyWhatSelection = (params, value = {}) => {
   const next = { ...params };
   delete next.pub_category;
@@ -153,6 +149,7 @@ export const applyWhatSelection = (params, value = {}) => {
       new Set(value.categoryKeys)
     ).join(',')}`;
   }
-  if (value.keywords && value.keywords.trim()) next.keywords = value.keywords.trim();
+  const words = value.keywords || value.query || '';
+  if (words.trim()) next.keywords = words.trim();
   return next;
 };

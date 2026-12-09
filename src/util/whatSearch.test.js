@@ -5,7 +5,6 @@ import {
   applyWhatSelection,
   whatSelectionFromParams,
   whatSelectionLabel,
-  whatSearchError,
 } from './whatSearch';
 const groups = categoryGroups(config.custom.filters);
 const keys = q => whatSuggestions(q, groups).map(o => o.key);
@@ -28,8 +27,7 @@ it('offers distinct studio choices without committing to one', () => {
   expect(keys('studio')).toEqual(
     expect.arrayContaining(['photography', 'music-studio', 'dance-studio', 'art-studio'])
   );
-  expect(whatSearchError({ query: 'studio' })).toBeTruthy();
-  expect(whatSearchError({ categoryKeys: ['photography'] })).toBeNull();
+  expect(applyWhatSelection({}, { query: 'studio' })).toEqual({ keywords: 'studio' });
 });
 it('does not turn unknown phrases into invented categories', () => {
   expect(whatSuggestions('zzzxxyy', groups)).toEqual([]);
@@ -60,4 +58,14 @@ it('offers broad category selections from the actual configured options', () => 
   const g = whatSuggestions('wellness', groups).find(x => x.categoryKeys);
   expect(g.categoryKeys).toEqual(['therapy-room', 'massage-room', 'clinical-room']);
   expect(whatSelectionLabel({ categoryKeys: g.categoryKeys }, groups)).toBe('Wellness');
+});
+
+it('lets people search their own words without choosing a category first', () => {
+  expect(applyWhatSelection(params, { query: ' pottery workshop ' })).toEqual({
+    address: params.address,
+    bounds: params.bounds,
+    dates: params.dates,
+    pub_amenities: params.pub_amenities,
+    keywords: 'pottery workshop',
+  });
 });

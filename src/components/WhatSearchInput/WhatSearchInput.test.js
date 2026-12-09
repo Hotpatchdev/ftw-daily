@@ -73,7 +73,7 @@ it('offers an explicit keyword fallback with no invented match', () => {
   const { wrapper, change } = setup();
   type(wrapper, 'zzzxxyy');
   expect(wrapper.find('[role="option"]')).toHaveLength(0);
-  clickText(wrapper, 'Search listing text');
+  clickText(wrapper, 'Search for');
   expect(change).toHaveBeenLastCalledWith({ keywords: 'zzzxxyy' });
   wrapper.unmount();
 });
@@ -108,5 +108,29 @@ it('ArrowUp begins at the last suggestion and Escape closes without submitting',
   expect(stopPropagation).toHaveBeenCalled();
   expect(wrapper.find('[role="listbox"]')).toHaveLength(0);
   expect(change).toHaveBeenLastCalledWith({ query: 'nails' });
+  wrapper.unmount();
+});
+
+it('keeps explicit text search reachable when leaving the input with Tab', () => {
+  const { wrapper, change } = setup();
+  type(wrapper, 'zzzxxyy');
+  act(() => {
+    wrapper.find('input').simulate('keydown', { key: 'Tab' });
+  });
+  wrapper.update();
+  expect(wrapper.find('button.keywordButton')).toHaveLength(1);
+  clickText(wrapper, 'Search for');
+  expect(change).toHaveBeenLastCalledWith({ keywords: 'zzzxxyy' });
+  wrapper.unmount();
+});
+
+it('does not block Enter when someone wants to search their own words', () => {
+  const { wrapper } = setup();
+  type(wrapper, 'pottery workshop');
+  const preventDefault = jest.fn();
+  act(() => {
+    wrapper.find('input').simulate('keydown', { key: 'Enter', preventDefault });
+  });
+  expect(preventDefault).not.toHaveBeenCalled();
   wrapper.unmount();
 });

@@ -12,6 +12,7 @@ import ActiveFilterTags from '../../components/ActiveFilterTags/ActiveFilterTags
 import DiscoveryFilters from '../../components/DiscoveryFilters/DiscoveryFilters';
 import { removeFilterTag } from '../../util/activeFilters';
 import css from './SearchPage.module.css';
+import SearchEmptyState from './SearchEmptyState';
 
 const MainPanel = props => {
   const {
@@ -35,6 +36,7 @@ const MainPanel = props => {
     history,
   } = props;
   const heading = useRef(null);
+  const filtersTrigger = useRef(null);
   const params = searchParamsForPagination || urlQueryParams;
   const navigate = next =>
     history.push(createResourceLocatorString('SearchPage', routeConfiguration(), {}, next));
@@ -62,6 +64,7 @@ const MainPanel = props => {
       <div className={css.discoveryToolbar}>
         <DiscoveryFilters
           params={params}
+          triggerRef={filtersTrigger}
           filters={filterConfig}
           onApply={applyFilters}
           onOpen={onOpenModal}
@@ -103,16 +106,30 @@ const MainPanel = props => {
       <div className={classNames(css.listings, { [css.newSearchInProgress]: !listingsAreLoaded })}>
         {searchListingsError ? (
           <h2 className={css.error}>
-            {params.schedule && searchListingsError.message ? searchListingsError.message : <FormattedMessage id="SearchPage.searchError" />}
+            {params.schedule && searchListingsError.message ? (
+              searchListingsError.message
+            ) : (
+              <FormattedMessage id="SearchPage.searchError" />
+            )}
           </h2>
         ) : null}
-        <SearchResultsPanel
-          className={css.searchListingsPanel}
-          listings={listings}
-          pagination={listingsAreLoaded ? pagination : null}
-          search={params}
-          setActiveListing={onActivateListing}
-        />
+        {listingsAreLoaded && totalItems === 0 && !searchListingsError ? (
+          <SearchEmptyState
+            params={params}
+            onSearch={applyFilters}
+            onChangeSearch={() => {
+              if (filtersTrigger.current) filtersTrigger.current.click();
+            }}
+          />
+        ) : (
+          <SearchResultsPanel
+            className={css.searchListingsPanel}
+            listings={listings}
+            pagination={listingsAreLoaded ? pagination : null}
+            search={params}
+            setActiveListing={onActivateListing}
+          />
+        )}
       </div>
     </div>
   );

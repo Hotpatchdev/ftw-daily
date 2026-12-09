@@ -16,11 +16,7 @@ import {
   essentials,
 } from '../../util/discoveryFilters';
 import WhatSearchInput from '../WhatSearchInput/WhatSearchInput';
-import {
-  applyWhatSelection,
-  whatSelectionFromParams,
-  whatSearchError,
-} from '../../util/whatSearch';
+import { applyWhatSelection, whatSelectionFromParams } from '../../util/whatSearch';
 import css from './DiscoveryFilters.module.css';
 
 const Icon = ({ name }) => {
@@ -124,6 +120,7 @@ export const DiscoveryFiltersComponent = ({
   resultsCount,
   listingsAreLoaded,
   searchInProgress,
+  triggerRef,
 }) => {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(params);
@@ -291,7 +288,6 @@ export const DiscoveryFiltersComponent = ({
     if (dateButton.current) dateButton.current.focus();
   };
   const apply = () => {
-    if (whatSearchError({ query: whatQuery })) return;
     const next = { ...draft };
     delete next.page;
     if (!next.keywords && next.sort === 'relevance') delete next.sort;
@@ -337,7 +333,15 @@ export const DiscoveryFiltersComponent = ({
 
   return (
     <>
-      <button type="button" ref={trigger} className={css.trigger} onClick={launch}>
+      <button
+        type="button"
+        ref={node => {
+          trigger.current = node;
+          if (triggerRef) triggerRef.current = node;
+        }}
+        className={css.trigger}
+        onClick={launch}
+      >
         Filters
       </button>
       <Modal
@@ -670,11 +674,7 @@ export const DiscoveryFiltersComponent = ({
               </details>
             </div>
             <footer className={css.footer}>
-              <button
-                type="button"
-                disabled={!!editor || !!whatSearchError({ query: whatQuery })}
-                onClick={apply}
-              >
+              <button type="button" disabled={!!editor} onClick={apply}>
                 Show{' '}
                 {JSON.stringify(draft) === JSON.stringify(params) &&
                 listingsAreLoaded &&

@@ -50,7 +50,10 @@ it('routes What selections to category filters while retaining current-location 
     dates: '2026-12-15,2026-12-16',
   });
 });
-it('requires a deliberate category or text mode after typing What', () => {
-  expect(validateDiscoverySearch({ what: { query: 'studio' } }).what).toBeTruthy();
+it('accepts a normal search with typed words as well as a category choice', () => {
+  expect(validateDiscoverySearch({ what: { query: 'studio' } })).toEqual({});
+  expect(discoverySearchParams({ what: { query: 'pottery workshop' } })).toEqual({
+    keywords: 'pottery workshop',
+  });
   expect(discoverySearchParams({ what: { keywords: 'studio' } })).toEqual({ keywords: 'studio' });
 });

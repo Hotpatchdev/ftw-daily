@@ -109,18 +109,28 @@ const SectionHero = ({ rootClassName, className, history }) => {
                       From
                       <Field
                         name="startDate"
-                        component="input"
-                        type="date"
-                        max={values.endDate || undefined}
+                        render={({ input }) => (
+                          <input
+                            {...input}
+                            type="date"
+                            max={values.endDate || undefined}
+                            onInput={input.onChange}
+                          />
+                        )}
                       />
                     </label>
                     <label>
                       To
                       <Field
                         name="endDate"
-                        component="input"
-                        type="date"
-                        min={values.startDate || undefined}
+                        render={({ input }) => (
+                          <input
+                            {...input}
+                            type="date"
+                            min={values.startDate || undefined}
+                            onInput={input.onChange}
+                          />
+                        )}
                       />
                     </label>
                   </div>

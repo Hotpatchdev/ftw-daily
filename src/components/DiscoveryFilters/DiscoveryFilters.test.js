@@ -102,11 +102,13 @@ it('applies the shared What selection without dropping location, dates or amenit
   wrapper.find('.footer button').simulate('click');
   expect(onApply).toHaveBeenCalledWith({ ...initial, pub_category: 'has_any:nail-technician' });
 });
-it('does not allow applying uncommitted typed What text', () => {
+it('allows applying typed words while keeping location, dates and amenities', () => {
   const { wrapper, onApply } = setup();
-  wrapper.find('WhatSearchInput').prop('onChange')({ query: 'studio' });
+  wrapper.find('WhatSearchInput').prop('onChange')({ query: 'pottery workshop' });
   wrapper.update();
-  expect(wrapper.find('.footer button').prop('disabled')).toBe(true);
+  expect(wrapper.find('.footer button').prop('disabled')).toBe(false);
   wrapper.find('.footer button').simulate('click');
-  expect(onApply).not.toHaveBeenCalled();
+  const expected = { ...initial, keywords: 'pottery workshop' };
+  delete expected.pub_category;
+  expect(onApply).toHaveBeenCalledWith(expected);
 });

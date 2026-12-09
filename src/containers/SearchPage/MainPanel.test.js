@@ -72,3 +72,16 @@ it('resets pagination when changing sort while keeping the search context', () =
   );
   expect(query().page).toBeUndefined();
 });
+
+it('shows helpful no-results guidance only after a successful zero-result search', () => {
+  const { wrapper } = setup();
+  wrapper.setProps({
+    pagination: { page: 1, perPage: 24, totalItems: 0, totalPages: 1 },
+    listings: [],
+  });
+  expect(wrapper.find('SearchEmptyState')).toHaveLength(1);
+  wrapper.setProps({ searchInProgress: true });
+  expect(wrapper.find('SearchEmptyState')).toHaveLength(0);
+  wrapper.setProps({ searchInProgress: false, searchListingsError: { message: 'Network error' } });
+  expect(wrapper.find('SearchEmptyState')).toHaveLength(0);
+});

@@ -23,6 +23,7 @@ const WhatSearchInput = ({
   labelClassName,
   inline = false,
   error,
+  autoFocus = false,
 }) => {
   const groups = useMemo(() => categoryGroups(config.custom.filters), []);
   const options = useMemo(() => groups.reduce((a, g) => a.concat(g.options), []), [groups]);
@@ -35,11 +36,7 @@ const WhatSearchInput = ({
   const scrollActive = useRef(false);
   const shown = value.query !== undefined ? value.query : whatSelectionLabel(value, groups);
   const typing = !!(value.query && value.query.trim());
-  const inputError =
-    error ||
-    (!open && typing
-      ? 'Choose a category from the suggestions, or select listing text search.'
-      : null);
+  const inputError = error;
   const group = groups.find(g => g.key === view);
   const suggestions = typing ? whatSuggestions(value.query, groups) : [];
   const list = typing
@@ -103,6 +100,7 @@ const WhatSearchInput = ({
     if (option.browse) {
       setView(option.browse);
       setActive(-1);
+      if (input.current) input.current.focus();
       return;
     }
     onChange({ categoryKeys: option.categoryKeys || [option.key], searchMode: 'has_any' });
@@ -131,16 +129,22 @@ const WhatSearchInput = ({
               : list.length - 1
             : (active + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length
         );
-    } else if (event.key === 'Enter' && open && (typing || active >= 0)) {
+    } else if (event.key === 'Enter' && open && active >= 0) {
       event.preventDefault();
       if (active >= 0 && list[active]) choose(list[active]);
-    } else if (event.key === 'Tab') {
-      setOpen(false);
-      setActive(-1);
     }
   };
   return (
-    <div ref={root} className={classNames(css.root, className, { [css.inline]: inline })}>
+    <div
+      ref={root}
+      className={classNames(css.root, className, { [css.inline]: inline })}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+          setActive(-1);
+        }
+      }}
+    >
       <label className={classNames(css.label, labelClassName)} htmlFor={id}>
         {label}
       </label>
@@ -161,6 +165,7 @@ const WhatSearchInput = ({
           value={shown}
           placeholder="Category or Patch type"
           autoComplete="off"
+          autoFocus={autoFocus}
           onChange={edit}
           onFocus={() => {
             if (suppressFocus.current) suppressFocus.current = false;
@@ -195,6 +200,7 @@ const WhatSearchInput = ({
                 onClick={() => {
                   setView(group ? 'groups' : 'popular');
                   setActive(-1);
+                  if (input.current) input.current.focus();
                 }}
               >
                 ← {group ? 'All categories' : 'Suggested'}
@@ -246,7 +252,7 @@ const WhatSearchInput = ({
           {typing ? (
             <div className={css.keyword}>
               {!suggestions.length ? (
-                <p>No matching category. Try another Patch type, or search listing text.</p>
+                <p>Try a Patch type, or search using your own words.</p>
               ) : suggestions.length > 8 ? (
                 <p>Keep typing to narrow the suggestions.</p>
               ) : null}
@@ -258,7 +264,7 @@ const WhatSearchInput = ({
                   close(true);
                 }}
               >
-                Search listing text for “{value.query.trim()}”
+                Search for “{value.query.trim()}”
               </button>
             </div>
           ) : null}
@@ -270,6 +276,7 @@ const WhatSearchInput = ({
                 onChange({});
                 setView('groups');
                 setActive(-1);
+                if (input.current) input.current.focus();
               }}
             >
               Browse all categories <span aria-hidden="true">→</span>
@@ -288,7 +295,7 @@ const WhatSearchInput = ({
           : (value.categoryKeys || []).length
           ? `${whatSelectionLabel(value, groups)} selected`
           : value.keywords
-          ? `Listing text search: ${value.keywords}`
+          ? `Search: ${value.keywords}`
           : ''}
       </span>
     </div>
