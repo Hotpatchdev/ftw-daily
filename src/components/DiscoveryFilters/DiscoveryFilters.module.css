@@ -468,3 +468,11 @@
   padding: 12px;
   font-weight: 600;
 }
+
+.whatSection {
+  padding: 16px;
+  border: 1px solid #eee7e1;
+  border-radius: 12px;
+  background: white;
+  margin-bottom: 14px;
+}

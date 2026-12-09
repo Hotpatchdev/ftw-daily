@@ -1,8 +1,10 @@
+import { applyWhatSelection, whatSearchError } from './whatSearch';
 import { normaliseSchedule } from './bookingSchedule';
 
 // Legacy date-only URLs remain supported; new schedules carry individual days.
 export const validateDiscoverySearch = values => {
   const errors = {};
+  if (whatSearchError(values.what)) errors.what = whatSearchError(values.what);
   const location = values.location;
   if (location && location.search && !location.selectedPlace) {
     errors.location = 'Choose a location from the suggestions, or clear it to search everywhere.';
@@ -30,7 +32,7 @@ export const discoverySearchParams = values => {
       ? JSON.stringify(normaliseSchedule(values.schedule))
       : null;
   return {
-    ...(keywords ? { keywords } : {}),
+    ...applyWhatSelection({}, values.what === undefined ? { keywords } : values.what),
     ...(place ? { address: place.address || values.location.search, bounds: place.bounds } : {}),
     ...(schedule
       ? { schedule }

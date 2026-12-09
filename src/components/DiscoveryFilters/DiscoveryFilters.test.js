@@ -68,7 +68,10 @@ it('rejects incomplete/reversed dates and leaves the editor open', () => {
 
 it('keeps draft amenity edits local until Show spaces, preserving has_all mode', () => {
   const { wrapper, onApply } = setup();
-  wrapper.find('.chips button').filterWhere(node => node.key() === 'wifi').simulate('click');
+  wrapper
+    .find('.chips button')
+    .filterWhere(node => node.key() === 'wifi')
+    .simulate('click');
   expect(onApply).not.toHaveBeenCalled();
   wrapper.find('.footer button').simulate('click');
   expect(onApply).toHaveBeenCalledWith({ ...initial, pub_amenities: 'has_all:barber-chair,wifi' });
@@ -76,7 +79,10 @@ it('keeps draft amenity edits local until Show spaces, preserving has_all mode',
 
 it('cancels without applying draft selections', () => {
   const { wrapper, onApply, onClose } = setup();
-  wrapper.find('.chips button').filterWhere(node => node.key() === 'wifi').simulate('click');
+  wrapper
+    .find('.chips button')
+    .filterWhere(node => node.key() === 'wifi')
+    .simulate('click');
   wrapper.find('button.close').simulate('click');
   expect(onClose).toHaveBeenCalled();
   expect(onApply).not.toHaveBeenCalled();
@@ -87,4 +93,20 @@ it('resets criteria while retaining the chosen location', () => {
   button(wrapper, 'Reset').simulate('click');
   wrapper.find('.footer button').simulate('click');
   expect(onApply).toHaveBeenCalledWith({ address: 'Manchester' });
+});
+
+it('applies the shared What selection without dropping location, dates or amenities', () => {
+  const { wrapper, onApply } = setup();
+  wrapper.find('WhatSearchInput').prop('onChange')({ categoryKeys: ['nail-technician'] });
+  wrapper.update();
+  wrapper.find('.footer button').simulate('click');
+  expect(onApply).toHaveBeenCalledWith({ ...initial, pub_category: 'has_any:nail-technician' });
+});
+it('does not allow applying uncommitted typed What text', () => {
+  const { wrapper, onApply } = setup();
+  wrapper.find('WhatSearchInput').prop('onChange')({ query: 'studio' });
+  wrapper.update();
+  expect(wrapper.find('.footer button').prop('disabled')).toBe(true);
+  wrapper.find('.footer button').simulate('click');
+  expect(onApply).not.toHaveBeenCalled();
 });

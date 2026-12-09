@@ -15,6 +15,12 @@ import {
   histogram,
   essentials,
 } from '../../util/discoveryFilters';
+import WhatSearchInput from '../WhatSearchInput/WhatSearchInput';
+import {
+  applyWhatSelection,
+  whatSelectionFromParams,
+  whatSearchError,
+} from '../../util/whatSearch';
 import css from './DiscoveryFilters.module.css';
 
 const Icon = ({ name }) => {
@@ -122,6 +128,7 @@ export const DiscoveryFiltersComponent = ({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(params);
   const [editor, setEditor] = useState(null);
+  const [whatQuery, setWhatQuery] = useState(null);
   const [location, setLocation] = useState({ search: '' });
   const [dates, setDates] = useState(['', '']);
   const [error, setError] = useState(null);
@@ -212,6 +219,7 @@ export const DiscoveryFiltersComponent = ({
   };
   const launch = () => {
     setDraft(params);
+    setWhatQuery(null);
     const [start = '', end = ''] = typeof params.dates === 'string' ? params.dates.split(',') : [];
     setDates([start, end]);
     setLocation({
@@ -283,6 +291,7 @@ export const DiscoveryFiltersComponent = ({
     if (dateButton.current) dateButton.current.focus();
   };
   const apply = () => {
+    if (whatSearchError({ query: whatQuery })) return;
     const next = { ...draft };
     delete next.page;
     if (!next.keywords && next.sort === 'relevance') delete next.sort;
@@ -292,6 +301,7 @@ export const DiscoveryFiltersComponent = ({
   const reset = () => {
     const next = removeFilterTag(draft, null, filters);
     setDraft(next);
+    setWhatQuery(null);
     setDates(['', '']);
     setError(null);
     setEditor(null);
@@ -364,6 +374,21 @@ export const DiscoveryFiltersComponent = ({
               </button>
             </header>
             <div className={css.body}>
+              <div className={css.whatSection}>
+                <WhatSearchInput
+                  id="filter-what"
+                  label="What"
+                  inline
+                  value={{
+                    ...whatSelectionFromParams(draft),
+                    ...(whatQuery !== null ? { query: whatQuery } : {}),
+                  }}
+                  onChange={value => {
+                    setWhatQuery(value.query === undefined ? null : value.query);
+                    setDraft(applyWhatSelection(draft, value));
+                  }}
+                />
+              </div>
               <div className={css.summaryCard}>
                 <span className={css.summaryIcon}>
                   <Icon name="location" />
@@ -634,33 +659,22 @@ export const DiscoveryFiltersComponent = ({
                     key={filter.id}
                     group={{ label: filter.label, options: filter.config.options }}
                     selected={categories}
-                    onToggle={key =>
+                    onToggle={key => {
+                      setWhatQuery(null);
                       setDraft(
                         toggleFilterValue(draft, 'pub_category', key, filter.config.searchMode)
-                      )
-                    }
+                      );
+                    }}
                   />
                 ))}
               </details>
-              <details className={css.disclosure}>
-                <summary>
-                  <span>
-                    <strong>Keyword</strong>
-                    <small>{draft.keywords || 'Search for a space'}</small>
-                  </span>
-                </summary>
-                <label className={css.keyword}>
-                  What do you need the space for?
-                  <input
-                    type="search"
-                    value={draft.keywords || ''}
-                    onChange={event => setDraft({ ...draft, keywords: event.target.value })}
-                  />
-                </label>
-              </details>
             </div>
             <footer className={css.footer}>
-              <button type="button" disabled={!!editor} onClick={apply}>
+              <button
+                type="button"
+                disabled={!!editor || !!whatSearchError({ query: whatQuery })}
+                onClick={apply}
+              >
                 Show{' '}
                 {JSON.stringify(draft) === JSON.stringify(params) &&
                 listingsAreLoaded &&

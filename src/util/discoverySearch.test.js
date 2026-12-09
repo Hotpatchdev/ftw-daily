@@ -30,3 +30,27 @@ describe('discovery search', () => {
     expect(validateDiscoverySearch({ startDate: '2026-11-02', endDate: '2026-11-02' })).toEqual({});
   });
 });
+
+it('routes What selections to category filters while retaining current-location bounds and dates', () => {
+  expect(
+    discoverySearchParams({
+      what: { categoryKeys: ['nail-technician'] },
+      keywords: 'nails',
+      location: {
+        search: 'Current location',
+        selectedPlace: { address: 'Current location', bounds: 'nearby-bounds' },
+      },
+      startDate: '2026-12-15',
+      endDate: '2026-12-16',
+    })
+  ).toEqual({
+    pub_category: 'has_any:nail-technician',
+    address: 'Current location',
+    bounds: 'nearby-bounds',
+    dates: '2026-12-15,2026-12-16',
+  });
+});
+it('requires a deliberate category or text mode after typing What', () => {
+  expect(validateDiscoverySearch({ what: { query: 'studio' } }).what).toBeTruthy();
+  expect(discoverySearchParams({ what: { keywords: 'studio' } })).toEqual({ keywords: 'studio' });
+});

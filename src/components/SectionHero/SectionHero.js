@@ -6,6 +6,7 @@ import { LocationAutocompleteInput, NamedLink } from '../../components';
 import { createResourceLocatorString } from '../../util/routes';
 import routeConfiguration from '../../routeConfiguration';
 import { discoverySearchParams, validateDiscoverySearch } from '../../util/discoverySearch';
+import WhatSearchInput from '../WhatSearchInput/WhatSearchInput';
 import heroImage from './images/newSlider/Hero 44.jpg';
 import css from './SectionHero.module.css';
 
@@ -42,15 +43,23 @@ const SectionHero = ({ rootClassName, className, history }) => {
           validate={validateDiscoverySearch}
           render={({ handleSubmit, values, errors, submitFailed }) => (
             <form className={css.search} onSubmit={handleSubmit} aria-label="Find a Patch">
-              <label className={css.field}>
-                <span className={css.label}>01 &nbsp; What</span>
+              <div className={css.field}>
                 <Field
-                  name="keywords"
-                  component="input"
-                  type="search"
-                  placeholder="Activity or Patch type"
+                  name="what"
+                  format={v => v}
+                  render={({ input }) => (
+                    <WhatSearchInput
+                      id="discovery-what"
+                      label="01  What"
+                      value={input.value || {}}
+                      onChange={input.onChange}
+                      inputClassName={css.whatInput}
+                      labelClassName={css.label}
+                      error={submitFailed ? errors.what : null}
+                    />
+                  )}
                 />
-              </label>
+              </div>
               <div className={css.field}>
                 <label className={css.label} htmlFor="discovery-location">
                   02 &nbsp; Where

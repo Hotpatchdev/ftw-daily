@@ -231,8 +231,13 @@
 }
 
 /* Keep homepage suggestions readable on the light dropdown surface. */
-.field:focus-within { z-index: 2; }
-.field .predictions ul { margin: 0; padding: 6px 0; }
+.field:focus-within {
+  z-index: 2;
+}
+.field .predictions ul {
+  margin: 0;
+  padding: 6px 0;
+}
 .field .predictions li {
   color: #1d1c2e;
   padding: 12px 16px;
@@ -249,10 +254,28 @@
   border: 0;
   border-radius: 0;
 }
-.field .predictions span { margin: 0; font: inherit; }
-.field .predictions svg { display: inline-block; }
+.field .predictions span {
+  margin: 0;
+  font: inherit;
+}
+.field .predictions svg {
+  display: inline-block;
+}
 .field .attribution {
   position: static;
   margin: 8px 0 12px;
   background-position: center;
+}
+
+.field input.whatInput {
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  height: 36px;
+  font-size: 15px;
+}
+@media (max-width: 767px) {
+  .field input.whatInput {
+    font-size: 16px;
+  }
 }
