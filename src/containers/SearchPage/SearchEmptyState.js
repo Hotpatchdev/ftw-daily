@@ -57,6 +57,7 @@ const SearchEmptyState = ({ params = {}, onSearch, onChangeSearch }) => {
             autoFocus
             value={what}
             onChange={setWhat}
+            onSearch={search}
           />
           <button className={css.primary} type="submit">
             Search Patches

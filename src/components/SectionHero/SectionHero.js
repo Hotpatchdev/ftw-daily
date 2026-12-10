@@ -41,7 +41,7 @@ const SectionHero = ({ rootClassName, className, history }) => {
         <FinalForm
           onSubmit={submit}
           validate={validateDiscoverySearch}
-          render={({ handleSubmit, values, errors, submitFailed }) => (
+          render={({ handleSubmit, values, errors, submitFailed, form }) => (
             <form className={css.search} onSubmit={handleSubmit} aria-label="Find a Patch">
               <div className={css.field}>
                 <Field
@@ -53,6 +53,10 @@ const SectionHero = ({ rootClassName, className, history }) => {
                       label="01  What"
                       value={input.value || {}}
                       onChange={input.onChange}
+                      onSearch={selection => {
+                        form.change('what', selection);
+                        form.submit();
+                      }}
                       inputClassName={css.whatInput}
                       labelClassName={css.label}
                       error={submitFailed ? errors.what : null}

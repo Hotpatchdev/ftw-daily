@@ -18,6 +18,7 @@ const WhatSearchInput = ({
   label = 'What',
   value = {},
   onChange,
+  onSearch,
   className,
   inputClassName,
   labelClassName,
@@ -260,8 +261,10 @@ const WhatSearchInput = ({
                 type="button"
                 className={css.keywordButton}
                 onClick={() => {
-                  onChange({ keywords: value.query.trim() });
+                  const selection = { keywords: value.query.trim() };
+                  onChange(selection);
                   close(true);
+                  if (onSearch) onSearch(selection);
                 }}
               >
                 Search for “{value.query.trim()}”

@@ -113,3 +113,43 @@ it('retains both native date input values through rerenders and category submiss
   expect(params.get('pub_category')).toBe('has_any:nail-technician');
   wrapper.unmount();
 });
+
+it('runs the explicit Search for action immediately and still validates incomplete dates', async () => {
+  const { wrapper, push } = setup();
+  await change(
+    () =>
+      wrapper
+        .find(WhatSearchInput)
+        .find('input')
+        .simulate('change', { target: { value: 'pottery workshop' } }),
+    wrapper
+  );
+  await change(() => wrapper.find('button.keywordButton').simulate('click'), wrapper);
+  expect(push).toHaveBeenCalledTimes(1);
+  expect(
+    new URL(push.mock.calls[0][0], 'https://staging.hotpatch.com').searchParams.get('keywords')
+  ).toBe('pottery workshop');
+  await change(
+    () => wrapper.find('button[aria-controls="discovery-dates"]').simulate('click'),
+    wrapper
+  );
+  await change(
+    () =>
+      wrapper
+        .find('input[name="startDate"]')
+        .simulate('input', { target: { value: '2026-12-15' } }),
+    wrapper
+  );
+  await change(
+    () =>
+      wrapper
+        .find(WhatSearchInput)
+        .find('input')
+        .simulate('change', { target: { value: 'pottery workshop' } }),
+    wrapper
+  );
+  await change(() => wrapper.find('button.keywordButton').simulate('click'), wrapper);
+  expect(push).toHaveBeenCalledTimes(1);
+  expect(wrapper.find('[role="alert"]').text()).toContain('Choose both a start and end date');
+  wrapper.unmount();
+});
