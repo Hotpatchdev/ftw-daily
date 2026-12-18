@@ -24,10 +24,7 @@ const EditListingSeatsPanel = props => {
 
   const classes = classNames(rootClassName || css.root, className);
   const currentListing = ensureOwnListing(listing);
-  const {
-    availabilityPlan: currentAvailabilityPlan,
-    publicData
-  } = currentListing.attributes;
+  const { availabilityPlan, publicData } = currentListing.attributes;
 
   const panelTitle = currentListing.id ? (
     <FormattedMessage
@@ -38,34 +35,40 @@ const EditListingSeatsPanel = props => {
     <FormattedMessage id="EditListingSeatsPanel.createListingTitle" />
   );
 
-  const { availabilityPlan } = listing && listing.attributes;
-
-  const updateAvailabilityPlan = (availabilityPlan, seats) => {
-    return {
-      ...availabilityPlan,
-      entries: availabilityPlan.entries.map(entry => ({...entry, seats}))
-    }
-  }
+  const currentSeats = Number(publicData.seats || 1);
+  const customCapacity =
+    availabilityPlan &&
+    (!Array.isArray(availabilityPlan.entries) ||
+      availabilityPlan.entries.some(entry => entry.seats !== currentSeats));
 
   return (
     <div className={classes}>
       <h1 className={css.title}>{panelTitle}</h1>
-      <p>Do you have more than one of this Patch? For example if you want to list multiple chairs in a barbershop, this is the place to add the quantity!</p>
+      <p>
+        Do you have more than one of this Patch? For example if you want to list multiple chairs in
+        a barbershop, this is the place to add the quantity!
+      </p>
+      {customCapacity && <p>Capacity varies by time. Contact HotPatch support to change it.</p>}
       <EditListingSeatsForm
+        lockCapacity={!!customCapacity}
         className={css.form}
-        initialValues={{ seats: publicData.seats }}
+        initialValues={{ seats: customCapacity ? currentSeats : publicData.seats }}
         onSubmit={values => {
-          const { seats } = values;
-
-          const availabilityUpdate = publicData.seats !== seats && !!availabilityPlan;
-
-          const updateValues = {
-            ...(availabilityUpdate ? {availabilityPlan: updateAvailabilityPlan(availabilityPlan, seats) } : {}),
-            publicData: {
-              seats: parseInt(seats, 10),   // NOTE seats expects an int, not string
-            },
-          };
-          onSubmit(updateValues);
+          const seats = Number(values.seats);
+          if (customCapacity) return onSubmit({});
+          if (!Number.isSafeInteger(seats) || seats < 1) return;
+          const changePlan = availabilityPlan && currentSeats !== seats;
+          return onSubmit({
+            ...(changePlan
+              ? {
+                  availabilityPlan: {
+                    ...availabilityPlan,
+                    entries: availabilityPlan.entries.map(entry => ({ ...entry, seats })),
+                  },
+                }
+              : {}),
+            publicData: { seats },
+          });
         }}
         onChange={onChange}
         saveActionMsg={submitButtonText}

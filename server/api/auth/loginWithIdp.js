@@ -9,7 +9,21 @@ const CLIENT_SECRET = process.env.SHARETRIBE_SDK_CLIENT_SECRET;
 const TRANSIT_VERBOSE = process.env.REACT_APP_SHARETRIBE_SDK_TRANSIT_VERBOSE === 'true';
 const USING_SSL = process.env.REACT_APP_SHARETRIBE_USING_SSL === 'true';
 const BASE_URL = process.env.REACT_APP_SHARETRIBE_SDK_BASE_URL;
-const rootUrl = process.env.REACT_APP_CANONICAL_ROOT_URL;
+const rootUrl = (process.env.REACT_APP_CANONICAL_ROOT_URL || '').replace(/\/$/, '');
+
+const localPath = value => {
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    /[\\\u0000-\u0020]/.test(value)
+  ) {
+    return null;
+  }
+  const base = new URL('https://marketplace.invalid');
+  const target = new URL(value, base);
+  return target.origin === base.origin ? value : null;
+};
 
 // Instantiate HTTP(S) Agents with keepAlive set to true.
 // This will reduce the request time for consecutive requests by
@@ -64,7 +78,8 @@ module.exports = (err, user, req, res, idpClientId, idpId) => {
       .redirect(`${rootUrl}/login#`);
   }
 
-  const { from, defaultReturn, defaultConfirm } = user;
+  const from = localPath(user.from);
+  const returnPath = from || localPath(user.defaultReturn) || '/';
 
   const tokenStore = sharetribeSdk.tokenStore.expressCookieStore({
     clientId: CLIENT_ID,
@@ -96,11 +111,7 @@ module.exports = (err, user, req, res, idpClientId, idpId) => {
         // We need to add # to the end of the URL because otherwise Facebook
         // login will add their defaul #_#_ which breaks the routing in frontend.
 
-        if (from) {
-          res.redirect(`${rootUrl}${from}#`);
-        } else {
-          res.redirect(`${rootUrl}${defaultReturn}#`);
-        }
+        res.redirect(`${rootUrl}${returnPath}#`);
       }
     })
     .catch(() => {
@@ -129,6 +140,6 @@ module.exports = (err, user, req, res, idpClientId, idpId) => {
         }
       );
 
-      res.redirect(`${rootUrl}${defaultConfirm}#`);
+      res.redirect(`${rootUrl}/confirm#`);
     });
 };

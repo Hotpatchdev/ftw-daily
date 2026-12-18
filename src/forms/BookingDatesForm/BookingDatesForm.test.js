@@ -8,7 +8,7 @@ import { LINE_ITEM_NIGHT } from '../../util/types';
 import { dateFromAPIToLocalNoon } from '../../util/dates';
 import { BookingBreakdown } from '../../components';
 import { BookingDatesFormComponent } from './BookingDatesForm';
-import EstimatedBreakdownMaybe from './EstimatedBreakdownMaybe';
+import EstimatedBreakdownMaybe, { EstimatedBreakdownMaybeComponent } from './EstimatedBreakdownMaybe';
 
 const { Money } = sdkTypes;
 
@@ -76,7 +76,7 @@ describe('EstimatedBreakdownMaybe', () => {
       endDate,
     };
 
-    const tree = shallow(<EstimatedBreakdownMaybe bookingData={data} lineItems={lineItems} />);
+    const tree = shallow(<EstimatedBreakdownMaybeComponent bookingData={data} lineItems={lineItems} />);
     const breakdown = tree.find(BookingBreakdown);
     const { userRole, unitType, transaction, booking } = breakdown.props();
 

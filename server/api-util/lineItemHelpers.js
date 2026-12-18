@@ -102,19 +102,19 @@ exports.calculateTotalPriceFromSeats = (unitPrice, unitCount, seats) => {
  * @returns {number} quantity
  */
 exports.calculateQuantityFromDates = (startDate, endDate, type) => {
-  // if (type === LINE_ITEM_NIGHT) {
-  //   return nightsBetween(startDate, endDate);
-  // } else if (type === LINE_ITEM_DAY) {
-  switch(type){
+  switch (type) {
+    case LINE_ITEM_NIGHT:
+      return nightsBetween(startDate, endDate);
+    case LINE_ITEM_DAY:
+    case 'pricePerDay':
+      return daysBetween(startDate, endDate);
     case 'pricePerWeek':
       return weeksBetween(startDate, endDate);
     case 'pricePerMonth':
       return monthsBetween(startDate, endDate);
     default:
-      return daysBetween(startDate, endDate);
+      throw new Error(`Can't calculate quantity from dates to unit type: ${type}`);
   }
-  // }
-  // throw new Error(`Can't calculate quantity from dates to unit type: ${type}`);
 };
 
 exports.calculateQuantityFromHours = (startDate, endDate) => {

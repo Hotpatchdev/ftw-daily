@@ -131,9 +131,11 @@ export class ListingPageComponent extends Component {
   }
 
   updateEnquiryDateTime = data => {
-    this.setState({
-      enquiryDateTimeData: { ...this.state.enquiryDateTimeData, ...data },
-    });
+    this.setState(({ enquiryDateTimeData }) =>
+      Object.keys(data).some(key => enquiryDateTimeData[key] !== data[key])
+        ? { enquiryDateTimeData: { ...enquiryDateTimeData, ...data } }
+        : null
+    );
   };
 
   updateDiscount = val => {
@@ -278,26 +280,28 @@ export class ListingPageComponent extends Component {
     const { message } = values;
     let modifiedMessage = message;
 
-    if (planType === 'price' && (EndTime === '' || StartDate === '' || StartTime === '')) {
-      this.setState({ enquiryDateTimeDataError: true });
-    } else if (planType !== 'price' && (EndDate === '' || StartDate === '')) {
+    const hourly = planType === 'price';
+    const start = StartDate ? new Date(StartDate) : null;
+    const end = EndDate ? new Date(EndDate) : null;
+    const validDates = start && end && Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
+    const validRange = hourly
+      ? Number.isFinite(StartTime) && Number.isFinite(EndTime) && StartTime > 0 && EndTime > StartTime
+      : end > start;
+
+    if (!planType || !validDates || !validRange) {
       this.setState({ enquiryDateTimeDataError: true });
     } else {
       this.setState({ enquiryDateTimeDataError: false });
-
-      const _EndDate = planType === 'price' ? StartDate : EndDate; // if price, end date is same as start date
-
       const protectedData = {
-        startTime: StartTime || null,
-        endTime: EndTime || null,
-        displayStartDate: new Date(StartDate).toISOString().split('T')[0],
-        displayEndDate: new Date(_EndDate).toISOString().split('T')[0],
-        startDate: StartDate.toString(),
-        endDate: _EndDate.toString(),
-        planType: planType,
+        startTime: hourly ? StartTime : null,
+        endTime: hourly ? EndTime : null,
+        displayStartDate: start.toISOString().slice(0, 10),
+        displayEndDate: end.toISOString().slice(0, 10),
+        startDate: start.toISOString(),
+        endDate: end.toISOString(),
+        planType,
       };
 
-      console.log('onSubmitEnquiry', protectedData);
       //! Remove comments to apply regex functionality on messages
 
       const hideEmail = text =>

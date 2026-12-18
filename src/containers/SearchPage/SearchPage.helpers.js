@@ -1,4 +1,3 @@
-import intersection from 'lodash/intersection';
 import config from '../../config';
 import { createResourceLocatorString } from '../../util/routes';
 import { parseSelectFilterOptions } from '../../util/search';
@@ -18,65 +17,34 @@ const flatten = (acc, val) => acc.concat(val);
  */
 
 export const validURLParamForExtendedData = (queryParamName, paramValueRaw, filters) => {
-  //NOTE v2s1 filterupdate -- v5 update deleted below
-  // const filtersArray = Object.values(filters);
-  // console.log(queryParamName, paramValueRaw, filters)
-  // Resolve configuration for this filter
-  const filterConfig = filters.filter(f => {
-    const isArray = Array.isArray(f.queryParamNames);
-    return isArray
-      ? f.queryParamNames.includes(queryParamName)
-      : f.queryParamNames === queryParamName;
-  });
-  //NOTE v2s1 filterupdate -- before v5 update, was below
-  // const filterConfig = filtersArray.find(f => f.paramName === paramName);
+  if (typeof paramValueRaw !== 'string' || !paramValueRaw.trim()) return {};
 
-  const paramValue = paramValueRaw.toString();
+  const matches = filters.filter(filter => filter.queryParamNames.includes(queryParamName));
+  if (!matches.length) return {};
 
-  //NOTE v2s1 filterupdate -- before v5 update, was below
-  // if (filterConfig && valueArray.length > 0) {
-  //    const { min, max, active } = filterConfig.config || {};
-  //
-  //    if (filterConfig.options) {
-  //      // Single and multiselect filters
-  //      const allowedValues = filterConfig.options.map(o => o.key);
-  //      const allowedValues = flattenOptions(filterConfig.options);  //edited for custom nested filters
-  if (filterConfig) {
-    const { min, max } = filterConfig.config || {};
-
-    if (['SelectSingleFilter', 'SelectMultipleFilter'].includes(filterConfig.type)) {
-      // Pick valid select options only
-      const allowedValues = filterConfig.config.options.map(o => o.key);
-      const valueArray = parseSelectFilterOptions(paramValue);
-      const validValues = intersection(valueArray, allowedValues).join(',');
-
-      return validValues.length > 0 ? { [queryParamName]: validValues } : {};
-    } else if (filterConfig.type === 'PriceFilter') {
-      // Restrict price range to correct min & max
-      const valueArray = paramValue ? paramValue.split(',') : [];
-      const validValues = valueArray.map(v => {
-        return v < min ? min : v > max ? max : v;
-      });
-      return validValues.length === 2 ? { [queryParamName]: validValues.join(',') } : {};
-    } else if (filterConfig) {
-      // Generic filter - remove empty params
-      return paramValue.length > 0 ? { [queryParamName]: paramValue } : {};
-    }
+  const selectFilters = matches.filter(filter =>
+    ['SelectSingleFilter', 'SelectMultipleFilter'].includes(filter.type)
+  );
+  if (selectFilters.length) {
+    // Categories and amenities each use several grouped controls with one shared URL key.
+    const allowed = new Set(selectFilters.flatMap(filter => flattenOptions(filter.config.options)));
+    const values = [...new Set(parseSelectFilterOptions(paramValueRaw))].filter(key => allowed.has(key));
+    const mode = /^has_(any|all):/.exec(paramValueRaw)?.[0] || '';
+    return values.length ? { [queryParamName]: mode + values.join(',') } : {};
   }
-  return {};
-};
 
-//NOTE DELETEME? v2s1 filterupdate -- previous custom nested code
-// // Flatten nested options
-// const flattenOptions = options => {
-//   return options.reduce((acc, o) => {
-//     o.children && o.children.length
-//       ? o.children.map(c => acc.push(c.key))
-//       : acc.push(o.key)
-//
-//     return acc
-//   }, [])
-// };
+  const { type, config } = matches[0];
+  if (type === 'PriceFilter') {
+    const parts = paramValueRaw.split(',');
+    const numbers = parts.map(Number);
+    if (parts.length !== 2 || parts.some(part => !part.trim()) || !numbers.every(Number.isFinite) ||
+      numbers[0] > numbers[1]) return {};
+    const { min, max } = config;
+    const range = numbers.map(value => Math.max(min, Math.min(max, value)));
+    return { [queryParamName]: range.join(',') };
+  }
+  return { [queryParamName]: paramValueRaw };
+};
 
 /**
  * Checks filter param value validity.
@@ -138,7 +106,7 @@ const flattenOptions = options => {
 // extract search parameters, including a custom URL params
 // which are validated by mapping the values to marketplace custom config.
 export const pickSearchParamsOnly = (params, filters, sortConfig) => {
-  const { address, origin, bounds, pub_category, ...rest } = params || {};
+  const { address, origin, bounds, ...rest } = params || {};
 
   const boundsMaybe = bounds ? { bounds } : {};
   const originMaybe = config.sortSearchByDistance && origin ? { origin } : {};

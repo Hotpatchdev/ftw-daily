@@ -6,6 +6,7 @@ import { formatDateStringToUTC, getExclusiveEndDate } from '../../util/dates';
 import { parse } from '../../util/urlHelpers';
 import config from '../../config';
 import { queryScheduledListings } from '../../util/scheduleSearch';
+import { validURLParamsForExtendedData } from './SearchPage.helpers';
 
 // Pagination page size might need to be dynamic on responsive page layouts
 // Current design has max 3 columns 12 is divisible by 2 and 3
@@ -218,7 +219,10 @@ export const loadData = (params, search) => {
     latlng: ['origin'],
     latlngBounds: ['bounds'],
   });
-  const { page = 1, address, origin, ...rest } = queryParams;
+  const { page = 1, address, origin, ...rest } = validURLParamsForExtendedData(
+    queryParams,
+    config.custom.filters
+  );
   const originMaybe = config.sortSearchByDistance && origin ? { origin } : {};
   return searchListings({
     ...rest,

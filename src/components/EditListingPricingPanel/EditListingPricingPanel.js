@@ -148,7 +148,7 @@ const EditListingPricingPanel = props => {
             // discount,
             ...managePrices(values),
           },
-          ...(updateAvailabilityMaybe(values)
+          ...(!currentListing.attributes.availabilityPlan && updateAvailabilityMaybe(values)
             ? { availabilityPlan: createDefaultPlan(publicData.seats || 1, true) }
             : {}),
         });

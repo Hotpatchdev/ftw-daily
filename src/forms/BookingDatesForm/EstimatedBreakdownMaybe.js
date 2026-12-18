@@ -233,7 +233,7 @@ const estimatedTransaction = (bookingStart, bookingEnd, lineItems, userRole, boo
   };
 };
 
-const EstimatedBreakdownMaybeComponent = props => {
+export const EstimatedBreakdownMaybeComponent = props => {
   const { unitType, unitPrice, startDate, endDate, quantity, intl, promocode } = props.bookingData;
   const { lineItems, bookingType, isFromEnquiry } = props;
   const isUnits = unitType === LINE_ITEM_UNITS;

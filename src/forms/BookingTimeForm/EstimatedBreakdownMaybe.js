@@ -32,6 +32,7 @@ import { TRANSITION_REQUEST_PAYMENT, TX_TRANSITION_ACTOR_CUSTOMER } from '../../
 import { LINE_ITEM_UNITS } from '../../util/types';
 import { unitDivisor, convertMoneyToNumber, convertUnitToSubUnit } from '../../util/currency';
 import { BookingBreakdown } from '../../components';
+import config from '../../config';
 import { injectIntl } from '../../util/reactIntl';
 
 import css from './BookingTimeForm.module.css';
@@ -61,7 +62,6 @@ const estimatedTotalPrice = lineItems => {
 // an estimated transaction object for that use case.
 const estimatedTransaction = (bookingStart, bookingEnd, lineItems, userRole, bookingType) => {
   const now = new Date();
-
   const isCustomer = userRole === 'customer';
 
   const customerLineItems = lineItems.filter(item => item.includeFor.includes('customer'));
@@ -102,7 +102,7 @@ const estimatedTransaction = (bookingStart, bookingEnd, lineItems, userRole, boo
   };
 };
 
-const EstimatedBreakdownMaybeComponent = props => {
+export const EstimatedBreakdownMaybeComponent = props => {
   const { unitType, startDate, endDate, timeZone, intl, promocode } = props.bookingData;
   const { bookingType, isFromEnquiry } = props;
   const lineItems = props.lineItems;
@@ -121,9 +121,8 @@ const EstimatedBreakdownMaybeComponent = props => {
     amount: 0,
     currency: 'GBP',
   });
-  const isCustomer = userRole === 'customer';
   const isProvider = userRole === 'provider';
-  const total = isProvider ? tx.attributes.payoutTotal : tx.attributes.payinTotal;
+  const total = tx?.attributes.payinTotal;
 
   React.useEffect(() => {
     total && setResult(total);

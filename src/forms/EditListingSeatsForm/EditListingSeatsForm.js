@@ -50,6 +50,8 @@ export const EditListingSeatsFormComponent = props => (
 
           <FieldTextInput
             id="seats"
+            disabled={!!props.lockCapacity}
+            label="Number available at the same time"
             name="seats"
             className={css.quantity}
             placeholder="1"

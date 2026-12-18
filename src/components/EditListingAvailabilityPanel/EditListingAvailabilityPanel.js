@@ -1,11 +1,12 @@
-import React, {useState, useEffect} from 'react';
+import React from 'react';
 import { bool, func, object, shape, string } from 'prop-types';
 import classNames from 'classnames';
 import { FormattedMessage } from '../../util/reactIntl';
 import {
   ensureOwnListing,
   AVAILABILITY_DEFAULT_START,
-  createDefaultPlan
+  AVAILABILITY_DEFAULT_END,
+  createDefaultPlan,
 } from '../../util/data';
 import {
   LISTING_STATE_DRAFT,
@@ -13,29 +14,26 @@ import {
   WEEKLY_PRICE,
   MONTHLY_PRICE,
 } from '../../util/types';
-import { ListingLink } from '..';
+import { Button, ListingLink } from '..';
 import { EditListingAvailabilityForm } from '../../forms';
 
 import css from './EditListingAvailabilityPanel.module.css';
 
-const planValid = (plan, seats) => {
-  const {type, entries} = plan || {}
-
-  return plan &&
-        type === AVAILABILITY_PLAN_TIME &&
-        entries && entries.every(({startTime, endTime, seats: entrieSeats}) => (
-          startTime === AVAILABILITY_DEFAULT_START && endTime === AVAILABILITY_DEFAULT_START && entrieSeats === seats));
-}
-
-const preparePlan = (plan, days) => {
-  const { entries, ...rest } = plan;
-  return {
-    ...rest,
-    entries: entries
-              .filter(({dayOfWeek}) => days.includes(dayOfWeek))
-              .map(({endTime, ...rest}) => ({...rest, endTime: AVAILABILITY_DEFAULT_START}))
-  }
-}
+// The day picker can represent one all-day entry per weekday at the listing's capacity.
+const canEditDays = (plan, seats) => {
+  const { type, entries } = plan;
+  return (
+    type === AVAILABILITY_PLAN_TIME &&
+    Array.isArray(entries) &&
+    new Set(entries.map(entry => entry.dayOfWeek)).size === entries.length &&
+    entries.every(
+      ({ startTime, endTime, seats: entrySeats }) =>
+        startTime === AVAILABILITY_DEFAULT_START &&
+        [AVAILABILITY_DEFAULT_START, AVAILABILITY_DEFAULT_END].includes(endTime) &&
+        entrySeats === seats
+    )
+  );
+};
 
 const EditListingAvailabilityPanel = props => {
   const {
@@ -50,7 +48,7 @@ const EditListingAvailabilityPanel = props => {
     submitButtonText,
     panelUpdated,
     updateInProgress,
-    errors
+    errors,
   } = props;
 
   const classes = classNames(rootClassName || css.root, className);
@@ -58,33 +56,25 @@ const EditListingAvailabilityPanel = props => {
   const {
     state,
     availabilityPlan: currentAvailabilityPlan,
-    publicData
+    publicData,
   } = currentListing.attributes;
 
   const numSeats = 'seats' in publicData ? publicData.seats : 1;
   const isPublished = currentListing.id && state !== LISTING_STATE_DRAFT;
 
-  const availabilityPlan = planValid(currentAvailabilityPlan, numSeats) ? currentAvailabilityPlan : createDefaultPlan(numSeats);
-  // const minimumLength = [publicData.minimumLength] || [1];
-
-  const getDaysAvailability = availabilityPlan => {
-    return availabilityPlan.entries.map(({dayOfWeek}) => dayOfWeek)
-  }
-
+  const availabilityPlan = currentAvailabilityPlan || createDefaultPlan(numSeats, true);
+  const editable = canEditDays(availabilityPlan, numSeats);
   const daysAvailabilityDisabled = !!(publicData[WEEKLY_PRICE] || publicData[MONTHLY_PRICE]);
+  const daysAvailability = editable ? availabilityPlan.entries.map(entry => entry.dayOfWeek) : [];
 
-  const [initialValues, setInitialValues] = useState(null)
-
-  useEffect(() => {
-    if(currentListing && currentListing.id && currentListing.id.uuid && !initialValues) {
-      setInitialValues({
-        availabilityPlan,
-        daysAvailability: getDaysAvailability(availabilityPlan)
-      })
-    }
-
-  }, [currentListing])
-
+  const saveDays = values => {
+    const pickedDays = values.daysAvailability || [];
+    const existing = new Map(availabilityPlan.entries.map(entry => [entry.dayOfWeek, entry]));
+    const entries = createDefaultPlan(numSeats, true)
+      .entries.filter(entry => pickedDays.includes(entry.dayOfWeek))
+      .map(entry => existing.get(entry.dayOfWeek) || entry);
+    return onSubmit({ availabilityPlan: { ...availabilityPlan, entries } });
+  };
 
   return (
     <div className={classes}>
@@ -98,35 +88,46 @@ const EditListingAvailabilityPanel = props => {
           <FormattedMessage id="EditListingAvailabilityPanel.createListingTitle" />
         )}
       </h1>
-      <EditListingAvailabilityForm
-        className={css.form}
-        listingId={currentListing.id}
-        initialValues={initialValues || {}}
-        availability={availability}
-        availabilityPlan={availabilityPlan}
-        onSubmit={values => {
-          console.log('availabilityPlan', values)
-          const {daysAvailability} = values;
-          // We save the default availability plan
-          // I.e. this listing is available every night.
-          // Exceptions are handled with live edit through a calendar,
-          // which is visible on this panel.
-          // const minimumLength = values.minimumLength[0]
-          onSubmit({
-            availabilityPlan: preparePlan(createDefaultPlan(numSeats), daysAvailability),
-            // publicData: { minimumLength }
-          });
-        }}
-        onChange={onChange}
-        saveActionMsg={submitButtonText}
-        disabled={disabled}
-        ready={ready}
-        updated={panelUpdated}
-        updateError={errors.updateListingError}
-        updateInProgress={updateInProgress}
-        seats={numSeats}
-        daysAvailabilityDisabled={daysAvailabilityDisabled}
-      />
+      {editable ? (
+        <EditListingAvailabilityForm
+          className={css.form}
+          listingId={currentListing.id}
+          initialValues={{ daysAvailability }}
+          availability={availability}
+          availabilityPlan={availabilityPlan}
+          onSubmit={saveDays}
+          onChange={onChange}
+          saveActionMsg={submitButtonText}
+          disabled={disabled}
+          ready={ready}
+          updated={panelUpdated}
+          updateError={errors.updateListingError}
+          updateInProgress={updateInProgress}
+          seats={numSeats}
+          daysAvailabilityDisabled={daysAvailabilityDisabled}
+        />
+      ) : (
+        <>
+          <p>This listing has a custom availability plan. Contact HotPatch support to change it.</p>
+          {(Array.isArray(availabilityPlan.entries) ? availabilityPlan.entries : []).map(
+            ({ dayOfWeek, startTime, endTime, seats }, index) => (
+              <p key={`${dayOfWeek}-${index}`}>
+                {dayOfWeek} {startTime}–{endTime} ({seats} available)
+              </p>
+            )
+          )}
+          {availabilityPlan.timezone ? <p>{availabilityPlan.timezone}</p> : null}
+          {!isPublished && (
+            <Button
+              type="button"
+              disabled={disabled || updateInProgress}
+              onClick={() => onSubmit({})}
+            >
+              Keep existing availability and continue
+            </Button>
+          )}
+        </>
+      )}
     </div>
   );
 };

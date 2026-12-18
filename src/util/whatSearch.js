@@ -1,6 +1,6 @@
 // Suggestions resolve to the marketplace's existing category keys, never guessed listings.
 const aliases = {
-  'hair-stylist': 'salon salons chair chairs hair hairdresser hairstylist styling hair stylist',
+  'hair-stylist': 'salon salons chair chairs hair hairdresser hairdressers hairdressing hairstylist hairstylists styling hair stylist stylists',
   barber: 'barber barbers barbershop chair',
   'makeup-artist': 'makeup make up beautician beauty space',
   'nail-technician': 'nails nail technician tech manicure pedicure station',

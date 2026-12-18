@@ -232,12 +232,12 @@ export const InboxItem = props => {
   const { customer, provider, listing } = tx;
   const isOrder = type === 'order';
 
-  const { publicData } = listing.attributes || {};
+  const { publicData } = listing?.attributes || {};
   const unitType = (publicData && publicData.unitType) || config.fallbackUnitType;
 
   const otherUser = isOrder ? provider : customer;
   const otherUserDisplayName = <UserDisplayName user={otherUser} intl={intl} />;
-  const isOtherUserBanned = otherUser.attributes.banned;
+  const isOtherUserBanned = otherUser?.attributes?.banned;
 
   const isSaleNotification = !isOrder && txIsRequested(tx);
   const rowNotificationDot = isSaleNotification ? <div className={css.notificationDot} /> : null;

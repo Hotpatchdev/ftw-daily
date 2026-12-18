@@ -8,7 +8,7 @@ import { fakeIntl } from '../../util/test-data';
 import { LINE_ITEM_UNITS, TIME_SLOT_TIME } from '../../util/types';
 import { BookingBreakdown } from '../../components';
 import { BookingTimeFormComponent } from './BookingTimeForm';
-import EstimatedBreakdownMaybe from './EstimatedBreakdownMaybe';
+import EstimatedBreakdownMaybe, { EstimatedBreakdownMaybeComponent } from './EstimatedBreakdownMaybe';
 
 const { UUID, Money } = sdkTypes;
 
@@ -125,7 +125,15 @@ describe('EstimatedBreakdownMaybe', () => {
       quantity: calculateQuantityFromHours(startDate, endDate),
       timeZone: 'UTC/Etc',
     };
-    const tree = shallow(<EstimatedBreakdownMaybe bookingData={data} />);
+    const lineItems = [{
+      code: 'line-item/units',
+      includeFor: ['customer', 'provider'],
+      unitPrice,
+      quantity: new Decimal(2),
+      lineTotal: new Money(2198, 'USD'),
+      reversal: false,
+    }];
+    const tree = shallow(<EstimatedBreakdownMaybeComponent bookingData={data} lineItems={lineItems} />);
     const breakdown = tree.find(BookingBreakdown);
     const { userRole, unitType, transaction, booking } = breakdown.props();
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { bool, func, shape, string } from 'prop-types';
 import { compose } from 'redux';
 import { Form as FinalForm } from 'react-final-form';
@@ -42,7 +42,6 @@ const roundNumber = value => {
   else return +(num[0] + '.5');
 };
 
-console.log(config.currency);
 export const EditListingPricingFormComponent = props => (
   <FinalForm
     {...props}
@@ -63,17 +62,18 @@ export const EditListingPricingFormComponent = props => (
         fetchListingProgress,
         values,
         userPublicData,
-        publicData,
+        publicData = {},
         price,
       } = formRenderProps;
 
-      const hourlyCurrency = (price && price.currency) || values.currency;
+      const currency = values.currency || config.currency;
+      const hourlyCurrency = (price && price.currency) || currency;
       const dailyCurrency =
-        (publicData[DAILY_PRICE] && publicData[DAILY_PRICE].currency) || values.currency;
+        (publicData[DAILY_PRICE] && publicData[DAILY_PRICE].currency) || currency;
       const weeklyCurrency =
-        (publicData[WEEKLY_PRICE] && publicData[WEEKLY_PRICE].currency) || values.currency;
+        (publicData[WEEKLY_PRICE] && publicData[WEEKLY_PRICE].currency) || currency;
       const monthlyCurrency =
-        (publicData[MONTHLY_PRICE] && publicData[MONTHLY_PRICE].currency) || values.currency;
+        (publicData[MONTHLY_PRICE] && publicData[MONTHLY_PRICE].currency) || currency;
 
       // prices
       const pricePerHourLabel = intl.formatMessage(
@@ -155,7 +155,7 @@ export const EditListingPricingFormComponent = props => (
         submitInProgress ||
         fetchListingProgress;
       // if user has currency field in publicData, he can not change currency field in another listings
-      const disableCurrencyField = (userPublicData && userPublicData.currency) || !submitDisabled;
+      const disableCurrencyField = !!(userPublicData && userPublicData.currency) || !submitDisabled;
       const inputsDisabled = fetchListingProgress;
       const { updateListingError, showListingsError } = fetchErrors || {};
 
@@ -177,33 +177,14 @@ export const EditListingPricingFormComponent = props => (
           : value.substring(0, value.length - 1);
       };
 
-      useEffect(() => {
-        if (!values.minBookingType) {
-          setStep(null);
-          setMaxStep(null);
-          form.change('minBookingCount', null);
-        }
-        if (values.minBookingType === HOURLY_BOOKING) {
-          setStep(1);
-          setMaxStep(24);
-          form.change('minBookingCount', 1);
-        }
-        if (values.minBookingType === DAILY_BOOKING) {
-          setMaxStep(daysInMonth(new Date().getMonth(), new Date().getFullYear()));
-          form.change('minBookingCount', 1);
-        }
-        if (values.minBookingType === WEEKLY_BOOKING) {
-          setMaxStep(4);
-          form.change('minBookingCount', 1);
-        }
-        if (values.minBookingType === MONTHLY_BOOKING) {
-          setMaxStep(2);
-          form.change('minBookingCount', 1);
-        }
-      }, [values.minBookingType]);
-
-      const [step, setStep] = useState(1);
-      const [maxStep, setMaxStep] = useState(24);
+      const step = 1;
+      const maxStepByType = {
+        [HOURLY_BOOKING]: 24,
+        [DAILY_BOOKING]: daysInMonth(new Date().getMonth(), new Date().getFullYear()),
+        [WEEKLY_BOOKING]: 4,
+        [MONTHLY_BOOKING]: 2,
+      };
+      const maxStep = maxStepByType[values.minBookingType];
 
       return (
         <Form onSubmit={handleSubmit} className={classes}>
@@ -283,6 +264,10 @@ export const EditListingPricingFormComponent = props => (
             <FieldSelect
               id="minBookingType"
               name="minBookingType"
+              label="Minimum booking unit"
+              onChange={type => {
+                if (type !== values.minBookingType) form.change('minBookingCount', type ? 1 : null);
+              }}
               className={classNames(css.priceInput, css.minBookInput)}
               // label={intl.formatMessage({ id: 'EditListingPricingForm.discountTypeMessage' })}
               // defaultValue={config.custom.discountTypes[0].key}
@@ -302,7 +287,8 @@ export const EditListingPricingFormComponent = props => (
               className={classNames(css.inputNumber, css.minBookInput)}
               type="number"
               // label={intl.formatMessage({ id: 'EditListingPricingForm.discountAmountMessage' })}
-              defaultValue={step}
+              label="Minimum booking length"
+              disabled={!values.minBookingType}
               min={step}
               max={maxStep}
               step={step}

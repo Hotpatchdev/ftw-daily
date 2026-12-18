@@ -58,15 +58,11 @@ export class EditListingAvailabilityFormComponent extends Component {
 
           const daysOptions = DAYS_OF_WEEK.map(key => ({key, label: key.slice(0, 1).toUpperCase() + key.slice(1)}))
 
-          const {entries, ...rest} = createDefaultPlan(seats, true);
-
-          const currentAvailabilityPlan = {
-            ...rest,
-            ...(values && values.daysAvailability ? {
-              entries: entries.filter(({dayOfWeek}) => values.daysAvailability.includes(dayOfWeek))
-              } : {}
-            )
-          };
+          const defaultEntries = createDefaultPlan(seats, true).entries;
+          const days = values.daysAvailability;
+          const currentAvailabilityPlan = Array.isArray(days)
+            ? { ...availabilityPlan, entries: defaultEntries.filter(entry => days.includes(entry.dayOfWeek)) }
+            : availabilityPlan;
 
           return (
             <Form className={classes} onSubmit={handleSubmit}>

@@ -12,6 +12,7 @@
 }
 
 .isClosed {
+  left: -10000px !important;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
