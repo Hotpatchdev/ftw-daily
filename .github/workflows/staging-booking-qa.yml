@@ -7,9 +7,9 @@ permissions:
   contents: read
 jobs:
   qa:
-    name: Verify standard browser booking capture refund and release
+    name: Check booking scenarios on staging 70d5622
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 15
     steps:
       - name: Check staging only
         env:
@@ -25,5 +25,217 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/staging.key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/staging.key ~/.ssh/known_hosts
-          SCRIPT_B64='Ly8gRXhwbGljaXQgc3RhZ2luZyBzbW9rZSB0ZXN0LiBJdCBjcmVhdGVzIG9ubHkgZGV2L3Rlc3QtbW9kZSByZXNlcnZhdGlvbnMgYW5kCi8vIHVzZXMgdGhlIG5vdGlmaWNhdGlvbi1mcmVlIFFBIHdvcmtmbG93IHZlcnNpb24uIEl0IG5ldmVyIHByaW50cyBjcmVkZW50aWFscy4KcHJvY2Vzcy5lbnYuTk9ERV9FTlYgPSAncHJvZHVjdGlvbic7CnJlcXVpcmUoJy4vc2VydmVyL2VudicpLmNvbmZpZ3VyZUVudigpOwpjb25zdCBmcyA9IHJlcXVpcmUoJ2ZzJyk7CmNvbnN0IHBhdGggPSByZXF1aXJlKCdwYXRoJyk7CmNvbnN0IGNyeXB0byA9IHJlcXVpcmUoJ2NyeXB0bycpOwpjb25zdCBodHRwcyA9IHJlcXVpcmUoJ2h0dHBzJyk7CmNvbnN0IGFzc2VydCA9IHJlcXVpcmUoJ2Fzc2VydCcpOwpjb25zdCBtb21lbnQgPSByZXF1aXJlKCdtb21lbnQtdGltZXpvbmUnKTsKY29uc3QgbWFya2V0cGxhY2UgPSByZXF1aXJlKCdzaGFyZXRyaWJlLWZsZXgtc2RrJyk7CmNvbnN0IGludGVncmF0aW9uID0gcmVxdWlyZSgnc2hhcmV0cmliZS1mbGV4LWludGVncmF0aW9uLXNkaycpOwpjb25zdCB7IHJ1bnRpbWUgfSA9IHJlcXVpcmUoJy4vc2VydmVyL2NvbWJpbmVkL3J1bnRpbWUnKTsKY29uc3QgeyBwcmVwYXJlQ29tYmluZWRCb29raW5nIH0gPSByZXF1aXJlKCcuL3NlcnZlci9hcGktdXRpbC9jb21iaW5lZEJvb2tpbmcnKTsKY29uc3QgeyBzbG90c0NvdmVyU2NoZWR1bGUgfSA9IHJlcXVpcmUoJy4vc3JjL3V0aWwvYm9va2luZ1NjaGVkdWxlJyk7CmNvbnN0IHJvb3QgPSAnL2hvbWUvc2hhcmV0cmliZS93ZWIvc3RhZ2luZy5ob3RwYXRjaC5jb20nOwpjb25zdCBrZXkgPSBwcm9jZXNzLmVudi5SRUFDVF9BUFBfU1RSSVBFX1BVQkxJU0hBQkxFX0tFWTsKYXNzZXJ0LnN0cmljdEVxdWFsKHByb2Nlc3MuZW52LlJFQUNUX0FQUF9TSEFSRVRSSUJFX1NES19DTElFTlRfSUQsICdhMTg3YWYyYS0wNDU0LTRiZWQtYWJiOS04MzQxMjljY2YyNDEnKTsKYXNzZXJ0Lm9rKFN0cmluZyhrZXkpLnN0YXJ0c1dpdGgoJ3BrX3Rlc3RfJyksICdSZWZ1c2luZyBhIG5vbi10ZXN0IFN0cmlwZSBrZXknKTsKYXNzZXJ0Lm9rKGZzLnJlYWxwYXRoU3luYyhwcm9jZXNzLmN3ZCgpKS5zdGFydHNXaXRoKHJvb3QgKyAnL3JlbGVhc2VzLycpLCAnUmVmdXNpbmcgYSBub24tc3RhZ2luZyBjaGVja291dCcpOwpjb25zdCBjbGllbnRJZCA9IHByb2Nlc3MuZW52LlJFQUNUX0FQUF9TSEFSRVRSSUJFX1NES19DTElFTlRfSUQ7CmNvbnN0IHNkayA9IG1hcmtldHBsYWNlLmNyZWF0ZUluc3RhbmNlKHsgY2xpZW50SWQsIGNsaWVudFNlY3JldDogcHJvY2Vzcy5lbnYuU0hBUkVUUklCRV9TREtfQ0xJRU5UX1NFQ1JFVCB9KTsKY29uc3QgaW50ZWcgPSBpbnRlZ3JhdGlvbi5jcmVhdGVJbnN0YW5jZSh7IGNsaWVudElkOiBwcm9jZXNzLmVudi5TSEFSRVRSSUJFX0lOVEVHUkFUSU9OX0NMSUVOVF9JRCwKICBjbGllbnRTZWNyZXQ6IHByb2Nlc3MuZW52LlNIQVJFVFJJQkVfSU5URUdSQVRJT05fQ0xJRU5UX1NFQ1JFVCwKICBxdWVyeUxpbWl0ZXI6IGludGVncmF0aW9uLnV0aWwuY3JlYXRlUmF0ZUxpbWl0ZXIoaW50ZWdyYXRpb24udXRpbC5kZXZRdWVyeUxpbWl0ZXJDb25maWcpLAogIGNvbW1hbmRMaW1pdGVyOiBpbnRlZ3JhdGlvbi51dGlsLmNyZWF0ZVJhdGVMaW1pdGVyKGludGVncmF0aW9uLnV0aWwuZGV2Q29tbWFuZExpbWl0ZXJDb25maWcpIH0pOwpjb25zdCBtaWQgPSB2YWx1ZSA9PiBuZXcgbWFya2V0cGxhY2UudHlwZXMuVVVJRCh2YWx1ZSk7CmNvbnN0IGlpZCA9IHZhbHVlID0+IG5ldyBpbnRlZ3JhdGlvbi50eXBlcy5VVUlEKHZhbHVlKTsKY29uc3QgYXBpID0gewogIHNob3c6IHZhbHVlID0+IGludGVnLnRyYW5zYWN0aW9ucy5zaG93KHsgaWQ6IGlpZCh2YWx1ZSksIGluY2x1ZGU6IFsnYm9va2luZycsICdjdXN0b21lcicsICdwcm92aWRlcicsICdsaXN0aW5nJ10gfSkudGhlbihyID0+IHIuZGF0YSksCiAgcXVlcnk6IHBhcmFtcyA9PiBpbnRlZy50cmFuc2FjdGlvbnMucXVlcnkoeyAuLi5wYXJhbXMsIGN1c3RvbWVySWQ6IGlpZChwYXJhbXMuY3VzdG9tZXJJZCksIGxpc3RpbmdJZDogaWlkKHBhcmFtcy5saXN0aW5nSWQpIH0pLnRoZW4ociA9PiByLmRhdGEpLAogIHRyYW5zaXRpb246ICh2YWx1ZSwgdHJhbnNpdGlvbikgPT4gaW50ZWcudHJhbnNhY3Rpb25zLnRyYW5zaXRpb24oeyBpZDogaWlkKHZhbHVlKSwgdHJhbnNpdGlvbiwgcGFyYW1zOiB7fSB9LCB7IGV4cGFuZDogdHJ1ZSB9KS50aGVuKHIgPT4gci5kYXRhKSwKfTsKCihhc3luYygpPT57CiBjb25zdCBpZD0nNmIxMThhNzMtMTc5YS00ZjRiLTg3MjUtNWNkYWIxYTEyNzkwJzsKIGNvbnN0IGJlZm9yZT0oYXdhaXQgYXBpLnNob3coaWQpKS5kYXRhOwogYXNzZXJ0LnN0cmljdEVxdWFsKGJlZm9yZS5yZWxhdGlvbnNoaXBzLmxpc3RpbmcuZGF0YS5pZC51dWlkLCc2NmFiOTdlNC0xNTNlLTQxMzItOWU3Zi04OTBhYjNlZDgyOTknKTsKIGFzc2VydC5zdHJpY3RFcXVhbChiZWZvcmUucmVsYXRpb25zaGlwcy5jdXN0b21lci5kYXRhLmlkLnV1aWQsJzZiMGYxMDhmLWMxMjQtNDM3Yi04YTRlLWQxMTA1Y2ZjZmY5ZCcpOwogYXNzZXJ0LnN0cmljdEVxdWFsKGJlZm9yZS5hdHRyaWJ1dGVzLnByb2Nlc3NOYW1lLCdwcmVhdXRoLWhvdXJseS1wcm9jZXNzJyk7CiBpZihiZWZvcmUuYXR0cmlidXRlcy5zdGF0ZT09PSdzdGF0ZS9hY2NlcHRlZCcpewogICBhc3NlcnQuc3RyaWN0RXF1YWwoYmVmb3JlLmF0dHJpYnV0ZXMucGF5aW5Ub3RhbC5hbW91bnQsODI1MCk7CiAgIGFzc2VydC5zdHJpY3RFcXVhbChiZWZvcmUuYXR0cmlidXRlcy5wYXlvdXRUb3RhbC5hbW91bnQsNjc1MCk7CiAgIGNvbnNvbGUubG9nKCdTVEFOREFSRF9CUk9XU0VSX0NBUFRVUkVfVkVSSUZJRUQnKTsKICAgYXdhaXQgYXBpLnRyYW5zaXRpb24oaWQsJ3RyYW5zaXRpb24vY2FuY2VsJyk7CiB9CiBjb25zdCByZXN1bHQ9YXdhaXQgYXBpLnNob3coaWQpO2NvbnN0IHR4PXJlc3VsdC5kYXRhOwogYXNzZXJ0LnN0cmljdEVxdWFsKHR4LmF0dHJpYnV0ZXMuc3RhdGUsJ3N0YXRlL2NhbmNlbGxlZCcpOwogYXNzZXJ0LnN0cmljdEVxdWFsKHR4LmF0dHJpYnV0ZXMucGF5aW5Ub3RhbC5hbW91bnQsMCk7CiBhc3NlcnQuc3RyaWN0RXF1YWwodHguYXR0cmlidXRlcy5wYXlvdXRUb3RhbC5hbW91bnQsMCk7CiBjb25zdCBib29raW5nPXJlc3VsdC5pbmNsdWRlZC5maW5kKHg9PngudHlwZT09PSdib29raW5nJyk7CiBhc3NlcnQub2soYm9va2luZyk7YXNzZXJ0LnN0cmljdEVxdWFsKGJvb2tpbmcuYXR0cmlidXRlcy5zdGF0ZSwnY2FuY2VsbGVkJyk7CiAvLyBMb2cgaW4gd2l0aCB0aGUgZXhpc3RpbmcgcHJpdmF0ZSBRQSBwcm9maWxlIHRvIGluc3BlY3QgcHVibGljIGF2YWlsYWJpbGl0eS4KIGNvbnN0IHByb2ZpbGU9SlNPTi5wYXJzZShmcy5yZWFkRmlsZVN5bmMocGF0aC5qb2luKHJvb3QsJ3NoYXJlZCcsJ2NvbWJpbmVkLXFhJywnY3VzdG9tZXIuanNvbicpLCd1dGY4JykpOwogYXdhaXQgc2RrLmxvZ2luKHt1c2VybmFtZTpwcm9maWxlLmVtYWlsLHBhc3N3b3JkOnByb2ZpbGUucGFzc3dvcmR9KTsKIGNvbnN0IHNsb3RzPShhd2FpdCBzZGsudGltZXNsb3RzLnF1ZXJ5KHtsaXN0aW5nSWQ6bWlkKCc2NmFiOTdlNC0xNTNlLTQxMzItOWU3Zi04OTBhYjNlZDgyOTknKSxzdGFydDpuZXcgRGF0ZSgnMjAyNy0wNC0wMVQwMDowMDowMFonKSxlbmQ6bmV3IERhdGUoJzIwMjctMDQtMTZUMDA6MDA6MDBaJykscGVyX3BhZ2U6NTAwfSkpLmRhdGEuZGF0YTsKIGZvcihsZXQgZD0xO2Q8PTE1O2QrKyl7CiAgIGNvbnN0IGluc3RhbnQ9RGF0ZS5VVEMoMjAyNywzLGQsMTIpOwogICBhc3NlcnQub2soc2xvdHMuc29tZShzPT5uZXcgRGF0ZShzLmF0dHJpYnV0ZXMuc3RhcnQpPD1pbnN0YW50JiZuZXcgRGF0ZShzLmF0dHJpYnV0ZXMuZW5kKT5pbnN0YW50JiZzLmF0dHJpYnV0ZXMuc2VhdHM+PTEpLCdNaXNzaW5nIHJlb3BlbmVkIGRheSAnK2QpOwogfQogY29uc29sZS5sb2coJ1NUQU5EQVJEX0JST1dTRVJfUUFfUkVTVUxUJyxKU09OLnN0cmluZ2lmeSh7dHJhbnNhY3Rpb246aWQsc3RhdGU6dHguYXR0cmlidXRlcy5zdGF0ZSxwYXlpbjowLHBheW91dDowLGJvb2tpbmc6Ym9va2luZy5hdHRyaWJ1dGVzLnN0YXRlLGFsbDE1RGF0ZXNBdmFpbGFibGU6dHJ1ZSxwcm9jZXNzVmVyc2lvbjp0eC5hdHRyaWJ1dGVzLnByb2Nlc3NWZXJzaW9ufSkpOwp9KSgpLmNhdGNoKGU9Pntjb25zb2xlLmVycm9yKCdTVEFOREFSRF9CUk9XU0VSX1FBX0ZBSUxFRCcsZS5tZXNzYWdlLGUuY29kZXx8ZS5zdGF0dXN8fCcnKTtwcm9jZXNzLmV4aXRDb2RlPTE7fSk7Cg=='
-          ssh -i ~/.ssh/staging.key -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 "$SSH_USER@$SSH_HOST" "cd /home/sharetribe/web/staging.hotpatch.com/current && /home/sharetribe/.nvm/versions/node/v14.15.4/bin/node -e 'eval(Buffer.from(\"$SCRIPT_B64\",\"base64\").toString(\"utf8\"))'"
+          test "$SSH_PORT" = 9922
+          ssh -i ~/.ssh/staging.key -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 "$SSH_USER@$SSH_HOST" "cd /home/sharetribe/web/staging.hotpatch.com/current && /home/sharetribe/.nvm/versions/node/v14.15.4/bin/node -" <<'HOTPATCH_QA'
+          // Explicit staging smoke test. It creates only dev/test-mode reservations and
+          // uses the notification-free QA workflow version. It never prints credentials.
+          process.env.NODE_ENV = 'production';
+          require('./server/env').configureEnv();
+          const fs = require('fs');
+          const path = require('path');
+          const crypto = require('crypto');
+          const https = require('https');
+          const assert = require('assert');
+          const moment = require('moment-timezone');
+          const marketplace = require('sharetribe-flex-sdk');
+          const integration = require('sharetribe-flex-integration-sdk');
+          const { BookingStore } = require('./server/combined/store');
+          const { CombinedCoordinator } = require('./server/combined/coordinator');
+          const { prepareCombinedBooking } = require('./server/api-util/combinedBooking');
+          const { slotsCoverSchedule } = require('./src/util/bookingSchedule');
+          const root = '/home/sharetribe/web/staging.hotpatch.com';
+          const key = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;
+          assert.strictEqual(process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID, 'a187af2a-0454-4bed-abb9-834129ccf241');
+          assert.ok(String(key).startsWith('pk_test_'), 'Refusing a non-test Stripe key');
+          assert.ok(fs.realpathSync(process.cwd()).startsWith(root + '/releases/'), 'Refusing a non-staging checkout');
+          const expected = '70d5622be88f9e9e8631c2118dbaeecfdd5ef129';
+          assert.ok(fs.readFileSync('REVISION','utf8').trim() === expected, 'Wrong staging release');
+          console.log('RELEASE', expected);
+          const clientId = process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID;
+          const sdk = marketplace.createInstance({ clientId, clientSecret: process.env.SHARETRIBE_SDK_CLIENT_SECRET });
+          const integ = integration.createInstance({ clientId: process.env.SHARETRIBE_INTEGRATION_CLIENT_ID,
+            clientSecret: process.env.SHARETRIBE_INTEGRATION_CLIENT_SECRET,
+            queryLimiter: integration.util.createRateLimiter(integration.util.devQueryLimiterConfig),
+            commandLimiter: integration.util.createRateLimiter(integration.util.devCommandLimiterConfig) });
+          const mid = value => new marketplace.types.UUID(value);
+          const iid = value => new integration.types.UUID(value);
+          const api = {
+            show: value => integ.transactions.show({ id: iid(value), include: ['booking', 'customer', 'provider', 'listing'] }).then(r => r.data),
+            query: params => integ.transactions.query({ ...params, customerId: iid(params.customerId), listingId: iid(params.listingId) }).then(r => r.data),
+            transition: (value, transition) => integ.transactions.transition({ id: iid(value), transition, params: {} }, { expand: true }).then(r => r.data),
+          };
+          const directory = path.join(root, 'shared', 'combined-lifecycle-qa-70d5622be88f');
+          fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+          const store = new BookingStore(path.join(directory, 'journal'));
+          const coordinator = new CombinedCoordinator({ store, integration: api });
+          const abortAll = async () => {
+            for (const record of store.records()) {
+              if (!record.parent || record.done) continue;
+              try {
+                const tx = (await api.show(record.parent)).data;
+                const transition = { 'state/pending-payment': 'transition/abort-payment',
+                  'state/preauthorized': 'transition/operator-decline', 'state/accepted': 'transition/cancel' }[tx.attributes.state];
+                if (transition) await api.transition(record.parent, transition);
+              } catch (_) { /* sweep retries */ }
+            }
+            await coordinator.sweep();
+          };
+          const stripeConfirm = (payment, method) => new Promise((resolve, reject) => {
+            const body = new URLSearchParams({ client_secret: payment.stripePaymentIntentClientSecret, payment_method: method }).toString();
+            const req = https.request(`https://api.stripe.com/v1/payment_intents/${payment.stripePaymentIntentId}/confirm`, {
+              method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(key + ':').toString('base64'),
+                'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(body) },
+            }, res => {
+              let text = ''; res.on('data', chunk => { text += chunk; });
+              res.on('end', () => {
+                const data = JSON.parse(text);
+                if (res.statusCode !== 200) return reject(Object.assign(new Error('Test authorization failed'), { code: data.error && data.error.code }));
+                resolve(data.status);
+              });
+            });
+            req.on('error', () => reject(new Error('Test authorization connection failed')));
+            req.end(body);
+          });
+          
+          let phase = 'prepare';
+          (async () => {
+            // Never resume an old test with live holds.
+            await abortAll();
+            const profileFile = path.join(root, 'shared', 'combined-qa', 'customer.json');
+            const profile=JSON.parse(fs.readFileSync(profileFile,'utf8'));
+            assert.ok(/^hotpatch-combined-qa-\d+@example\.com$/.test(profile.email), 'Expected QA account');
+            assert.ok((await integ.users.show({id:iid(profile.id)})).data.data.attributes.emailVerified);
+            phase = 'sign in';
+            await sdk.login({ username: profile.email, password: profile.password });
+            assert.strictEqual((await sdk.currentUser.show()).data.data.id.uuid, profile.id);
+            phase = 'trusted token';
+            const exchange = await sdk.exchangeToken();
+            const tokenStore = marketplace.tokenStore.memoryStore(); tokenStore.setToken(exchange.data);
+            const trustedSdk = marketplace.createInstance({ clientId, tokenStore });
+            const trusted = { initiate: body => trustedSdk.transactions.initiate({ ...body, processAlias: body.processAlias === 'hotpatch-combined-booking/release-1' ? 'hotpatch-combined-booking/qa-20261127' : body.processAlias,
+              params: { ...body.params, listingId: mid(body.params.listingId) } }, { expand: true, include: ['booking'] }).then(r => r.data) };
+            const results = [];
+            for (const spec of [
+              {name:'two separated weeks',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerWeek',expected:2200},
+              {name:'two separated 30-day months',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerMonth',expected:2200},
+              {name:'weekly booking plus separated daily add-on',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerWeek',addon:true,expected:3300},
+              {name:'host decline', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b', decline:true},
+              {name:'single hourly', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b', single:true},
+              {name:'different hourly sessions', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b'},
+              {name:'consecutive daily', listing:'66ab97e4-153e-4132-9e7f-890ab3ed8299', daily:true},
+              {name:'separated daily minimum plus two', listing:'66ab97e4-153e-4132-9e7f-890ab3ed8299', daily:true, separated:true},
+              {name:'one hour from 12:30', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b', single:true, half:true},
+            ]) {
+            phase = spec.name + ': read listing';
+            const listingId = spec.listing;
+            const listing = (await sdk.listings.show({ id: mid(listingId) })).data.data;
+            const zone = listing.attributes.availabilityPlan.timezone;
+            const start = moment.utc().add(14, 'days').startOf('day').toDate();
+            const end = moment.utc(start).add(80, 'days').toDate();
+            const response = await sdk.timeslots.query({ listingId: mid(listingId), start, end, per_page: 500 });
+            const slots = response.data.data;
+            assert.strictEqual(slots.length, response.data.meta.totalItems, 'Availability must be complete');
+            let schedule, gap;
+            for(let offset=0;offset<40;offset++) {
+              const first=moment.utc(start).add(offset,'days');
+              const day=first.format('YYYY-MM-DD');
+              let candidate;
+              if(spec.rateType) {
+                const size=spec.rateType==='pricePerWeek'?7:30;
+                const days=Array.from({length:size},(_,i)=>first.clone().add(i,'days').format('YYYY-MM-DD'));
+                const second=spec.addon?2:size;
+                for(let i=0;i<second;i++)days.push(first.clone().add(size+7+i,'days').format('YYYY-MM-DD'));
+                candidate={unit:'daily',rateType:spec.rateType,days};
+                gap=first.clone().add(size+2,'days').format('YYYY-MM-DD');
+              } else if(spec.daily) {
+                const days=Array.from({length:15},(_,i)=>first.clone().add(i,'days').format('YYYY-MM-DD'));
+                if(spec.separated) days.push(first.clone().add(19,'days').format('YYYY-MM-DD'),first.clone().add(20,'days').format('YYYY-MM-DD'));
+                candidate={unit:'daily',days};
+                gap=spec.separated ? first.clone().add(16,'days').format('YYYY-MM-DD') : null;
+              } else {
+                const later=first.clone().add(3,'days').format('YYYY-MM-DD');
+                const days=spec.single ? [day] : [day,later];
+                candidate={unit:'hourly',days,start:'09:00',end:'12:00',same:!!spec.single,timeZone:zone};
+                if(spec.half) { candidate.start='12:30'; candidate.end='13:30'; }
+                if(!spec.single) candidate.overrides={[day]:{start:'09:00',end:'12:00'},[later]:{start:'10:00',end:'15:00'}};
+                gap=spec.single ? null : first.clone().add(1,'day').format('YYYY-MM-DD');
+              }
+              if(slotsCoverSchedule(slots,candidate) && (!gap || slotsCoverSchedule(slots,{...candidate,days:[gap],same:true}))) {schedule=candidate;break;}
+            }
+            assert.ok(schedule, 'Need available dates for '+spec.name);
+            const plan = prepareCombinedBooking(listing, schedule);
+            if (spec.rateType) {
+              assert.strictEqual(plan.type,spec.rateType);
+              assert.strictEqual(plan.customerTotal.amount,spec.expected);
+            }
+            if(spec.half) {
+              assert.strictEqual(plan.sessions.length,1);
+              assert.strictEqual(plan.anchor.end - plan.anchor.start,3600000);
+              assert.strictEqual(plan.sessions[0].items[0].quantity,1);
+              assert.strictEqual(plan.customerTotal.amount,Math.round(listing.attributes.price.amount*1.10));
+            }
+            const attempt = crypto.randomBytes(16).toString('hex');
+            phase = 'reserve sessions';
+            const parentId = await coordinator.start({ customer: profile.id, attempt, listing: listingId, plan, trusted });
+            const record = store.records().find(r => r.parent === parentId);
+            const parent = (await api.show(parentId)).data;
+            assert.strictEqual(parent.attributes.processVersion, 2, 'QA must use the notification-free process version');
+            assert.strictEqual(record.children.length, plan.childSessions.length);
+            assert.strictEqual(parent.attributes.payinTotal.amount, plan.customerTotal.amount);
+            assert.strictEqual(parent.attributes.payoutTotal.amount, plan.providerTotal.amount);
+            if(spec.half) {
+              assert.strictEqual(parent.attributes.protectedData.schedule.start,'12:30');
+              assert.strictEqual(parent.attributes.protectedData.schedule.end,'13:30');
+            }
+            assert.strictEqual(await coordinator.start({ customer: profile.id, attempt, listing: listingId, plan, trusted }), parentId);
+            const after = (await sdk.timeslots.query({ listingId: mid(listingId), start, end, per_page: 500 })).data.data;
+            const seatsAt = (values, instant) => {
+              const slot = values.find(value => new Date(value.attributes.start) <= instant && new Date(value.attributes.end) > instant);
+              return slot ? slot.attributes.seats : 0;
+            };
+            for (const session of plan.sessions) assert.strictEqual(seatsAt(after, session.start), seatsAt(slots, session.start) - plan.seats, 'Each session must reserve one hourly seat');
+            if(gap) assert.ok(slotsCoverSchedule(after, { ...schedule, days: [gap], same:true }), 'The unselected gap must remain bookable');
+            console.log('Dev check: one payment, exact reservations, gap availability and retry passed');
+            phase = 'test authorization';
+            const payment = parent.attributes.protectedData.stripePaymentIntents.default;
+            assert.strictEqual(await stripeConfirm(payment, 'pm_card_visa'), 'requires_capture');
+            // The worker recovers authorization even without the browser's confirm call.
+            await coordinator.sweep();
+            assert.strictEqual((await api.show(parentId)).data.attributes.state, 'state/preauthorized');
+            if(spec.decline) {
+              await coordinator.act(parentId, parent.relationships.provider.data.id.uuid,'decline');
+              assert.strictEqual((await api.show(parentId)).data.attributes.state,'state/declined');
+              for(const c of record.children) assert.strictEqual((await api.show(c.id)).data.attributes.state,'state/released');
+              const restored=(await sdk.timeslots.query({listingId:mid(listingId),start,end,per_page:500})).data.data;
+              for(const session of plan.sessions) assert.strictEqual(seatsAt(restored,session.start),seatsAt(slots,session.start));
+              console.log('PASS host decline and seats restored');
+              continue;
+            }
+            await coordinator.act(parentId, parent.relationships.provider.data.id.uuid, 'accept');
+            assert.strictEqual((await api.show(parentId)).data.attributes.state, 'state/accepted');
+            for (const child of record.children) assert.strictEqual((await api.show(child.id)).data.attributes.state, 'state/accepted');
+            console.log('Dev check: test card authorization, background confirmation and single capture passed');
+            await api.transition(parentId, 'transition/cancel');
+            await coordinator.sweep();
+            assert.strictEqual((await api.show(parentId)).data.attributes.state, 'state/cancelled');
+            for (const child of record.children) assert.strictEqual((await api.show(child.id)).data.attributes.state, 'state/released');
+            const released = (await sdk.timeslots.query({ listingId: mid(listingId), start, end, per_page: 500 })).data.data;
+            assert.ok(slotsCoverSchedule(released, schedule), 'Cancellation must release every session');
+            const cancelled = (await api.show(parentId)).data;
+            assert.strictEqual(cancelled.attributes.payinTotal.amount, 0, 'Full test payment must be refunded');
+            assert.strictEqual(cancelled.attributes.payoutTotal.amount, 0);
+            for(const session of plan.sessions) assert.strictEqual(seatsAt(released, session.start), seatsAt(slots, session.start), 'Every reserved seat must be restored');
+            results.push({name:spec.name,provider:plan.providerTotal.amount,days:schedule.days.length,sessions:plan.sessions.length,total:plan.customerTotal.amount,currency:plan.customerTotal.currency,refunded:true,seatsRestored:true});
+            console.log('PASS lifecycle', JSON.stringify(results[results.length-1]));
+            }
+            fs.writeFileSync(path.join(directory,'results.json'),JSON.stringify({completedAt:new Date().toISOString(),results}),{mode:0o600});
+            await abortAll();
+            assert.ok(store.records().every(r=>r.done));
+            console.log('BOOKING_LIFECYCLE_DEV_CHECK_PASSED');
+          })().catch(async error => {
+            console.error('BOOKING_LIFECYCLE_DEV_CHECK_FAILED', phase, error.code || error.status || '', error.name);
+            if (error.data && error.data.errors) console.error('API codes:', error.data.errors.map(e => e.code).join(','));
+            try { await abortAll(); console.log('CLEANUP outstanding',store.records().filter(r=>!r.done).length); } catch (_) { console.error('Dev reservation cleanup needs retry'); }
+            process.exitCode = 1;
+          });
+          HOTPATCH_QA
