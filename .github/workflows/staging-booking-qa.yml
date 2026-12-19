@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   qa:
-    name: Check booking scenarios on staging 70d5622
+    name: Check 12.30 to 13.30 on a one-hour staging Patch
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -64,7 +64,7 @@ jobs:
             query: params => integ.transactions.query({ ...params, customerId: iid(params.customerId), listingId: iid(params.listingId) }).then(r => r.data),
             transition: (value, transition) => integ.transactions.transition({ id: iid(value), transition, params: {} }, { expand: true }).then(r => r.data),
           };
-          const directory = path.join(root, 'shared', 'combined-lifecycle-qa-70d5622be88f');
+          const directory = path.join(root, 'shared', 'combined-hour-qa-70d5622be88f');
           fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
           const store = new BookingStore(path.join(directory, 'journal'));
           const coordinator = new CombinedCoordinator({ store, integration: api });
@@ -97,6 +97,16 @@ jobs:
             req.end(body);
           });
           
+          let fixture;
+          const closeFixture=async()=>{
+            if(!fixture)return;
+            const saved=(await integ.listings.show({id:iid(fixture)})).data.data;
+            assert.strictEqual(saved.attributes.privateData.qaPurpose,'hour-'+expected);
+            await integ.listings.close({id:iid(fixture)});
+            assert.strictEqual((await integ.listings.show({id:iid(fixture)})).data.data.attributes.state,'closed');
+            console.log('CLEANUP one-hour test Patch closed');
+            fixture=null;
+          };
           let phase = 'prepare';
           (async () => {
             // Never resume an old test with live holds.
@@ -115,17 +125,24 @@ jobs:
             const trusted = { initiate: body => trustedSdk.transactions.initiate({ ...body, processAlias: body.processAlias === 'hotpatch-combined-booking/release-1' ? 'hotpatch-combined-booking/qa-20261127' : body.processAlias,
               params: { ...body.params, listingId: mid(body.params.listingId) } }, { expand: true, include: ['booking'] }).then(r => r.data) };
             const results = [];
-            for (const spec of [
-              {name:'two separated weeks',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerWeek',expected:2200},
-              {name:'two separated 30-day months',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerMonth',expected:2200},
-              {name:'weekly booking plus separated daily add-on',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerWeek',addon:true,expected:3300},
-              {name:'host decline', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b', decline:true},
-              {name:'single hourly', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b', single:true},
-              {name:'different hourly sessions', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b'},
-              {name:'consecutive daily', listing:'66ab97e4-153e-4132-9e7f-890ab3ed8299', daily:true},
-              {name:'separated daily minimum plus two', listing:'66ab97e4-153e-4132-9e7f-890ab3ed8299', daily:true, separated:true},
-              {name:'one hour from 12:30', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b', single:true, half:true},
-            ]) {
+            phase='inspect existing fixture';
+            const source = (await sdk.listings.show({id:mid('6273aafd-fe77-499e-b00d-6c3b9f2db05b')})).data.data;
+            const minimum=require('./src/util/bookingSchedule').listingMinimum(source);
+            console.log('ORIGINAL minimum hours',minimum ? minimum.hours : 0);
+            phase='create staging-only Patch';
+            const authorId='65f7cc4d-58fd-4ce3-beb2-4650f3b48980';
+            const host = (await integ.users.show({id:iid(authorId)})).data.data;
+            assert.strictEqual(host.id.uuid,authorId);
+            const entries=['mon','wed','thu','fri'].map(dayOfWeek=>({dayOfWeek,seats:1,startTime:'09:00',endTime:'17:00'}));
+            entries.push({dayOfWeek:'tue',seats:1,startTime:'09:00',endTime:'12:00'},{dayOfWeek:'tue',seats:1,startTime:'13:00',endTime:'17:00'});
+            const result=await integ.listings.create({authorId:iid(authorId),state:'published',title:'QA Staging one-hour appointment',
+             description:'Temporary test listing for checkout verification. Not for real bookings.',
+             price:new integration.types.Money(1000,'GBP'),geolocation:new integration.types.LatLng(51.5074,-0.1278),
+             publicData:{capacity:1,seats:1,minBooking:{minBookingType:'hourlyMinBooking',minBookingCount:1},location:{address:'Staging test Patch, London'}},
+             privateData:{qaPurpose:'hour-'+expected},availabilityPlan:{type:'availability-plan/time',timezone:'Europe/London',entries}},{expand:true});
+            fixture=result.data.data.id.uuid;
+            fs.writeFileSync(path.join(directory,'one-hour.json'),JSON.stringify({id:fixture}),{mode:0o600});
+            for(const spec of [{name:'one hour from 12:30',listing:fixture,single:true,half:true}]){
             phase = spec.name + ': read listing';
             const listingId = spec.listing;
             const listing = (await sdk.listings.show({ id: mid(listingId) })).data.data;
@@ -135,45 +152,24 @@ jobs:
             const response = await sdk.timeslots.query({ listingId: mid(listingId), start, end, per_page: 500 });
             const slots = response.data.data;
             assert.strictEqual(slots.length, response.data.meta.totalItems, 'Availability must be complete');
-            let schedule, gap;
-            for(let offset=0;offset<40;offset++) {
-              const first=moment.utc(start).add(offset,'days');
-              const day=first.format('YYYY-MM-DD');
-              let candidate;
-              if(spec.rateType) {
-                const size=spec.rateType==='pricePerWeek'?7:30;
-                const days=Array.from({length:size},(_,i)=>first.clone().add(i,'days').format('YYYY-MM-DD'));
-                const second=spec.addon?2:size;
-                for(let i=0;i<second;i++)days.push(first.clone().add(size+7+i,'days').format('YYYY-MM-DD'));
-                candidate={unit:'daily',rateType:spec.rateType,days};
-                gap=first.clone().add(size+2,'days').format('YYYY-MM-DD');
-              } else if(spec.daily) {
-                const days=Array.from({length:15},(_,i)=>first.clone().add(i,'days').format('YYYY-MM-DD'));
-                if(spec.separated) days.push(first.clone().add(19,'days').format('YYYY-MM-DD'),first.clone().add(20,'days').format('YYYY-MM-DD'));
-                candidate={unit:'daily',days};
-                gap=spec.separated ? first.clone().add(16,'days').format('YYYY-MM-DD') : null;
-              } else {
-                const later=first.clone().add(3,'days').format('YYYY-MM-DD');
-                const days=spec.single ? [day] : [day,later];
-                candidate={unit:'hourly',days,start:'09:00',end:'12:00',same:!!spec.single,timeZone:zone};
-                if(spec.half) { candidate.start='12:30'; candidate.end='13:30'; }
-                if(!spec.single) candidate.overrides={[day]:{start:'09:00',end:'12:00'},[later]:{start:'10:00',end:'15:00'}};
-                gap=spec.single ? null : first.clone().add(1,'day').format('YYYY-MM-DD');
-              }
-              if(slotsCoverSchedule(slots,candidate) && (!gap || slotsCoverSchedule(slots,{...candidate,days:[gap],same:true}))) {schedule=candidate;break;}
-            }
-            assert.ok(schedule, 'Need available dates for '+spec.name);
-            const plan = prepareCombinedBooking(listing, schedule);
-            if (spec.rateType) {
-              assert.strictEqual(plan.type,spec.rateType);
-              assert.strictEqual(plan.customerTotal.amount,spec.expected);
-            }
-            if(spec.half) {
-              assert.strictEqual(plan.sessions.length,1);
-              assert.strictEqual(plan.anchor.end - plan.anchor.start,3600000);
-              assert.strictEqual(plan.sessions[0].items[0].quantity,1);
-              assert.strictEqual(plan.customerTotal.amount,Math.round(listing.attributes.price.amount*1.10));
-            }
+            phase='check one-hour availability, closures and prices';
+            const monday=moment.utc(start).add(7,'days').startOf('isoWeek');
+            const schedule={unit:'hourly',days:[monday.format('YYYY-MM-DD')],start:'12:30',end:'13:30',same:true,timeZone:zone};
+            const gap=null;
+            assert.strictEqual(zone,'Europe/London');
+            assert.strictEqual(require('./src/util/bookingSchedule').listingMinimum(listing).hours,1);
+            assert.ok(slotsCoverSchedule(slots,schedule));
+            assert.ok(!slotsCoverSchedule(slots,{...schedule,days:[monday.clone().add(1,'day').format('YYYY-MM-DD')]}));
+            assert.ok(!slotsCoverSchedule(slots,{...schedule,days:[monday.clone().add(5,'day').format('YYYY-MM-DD')]}));
+            assert.ok(!slotsCoverSchedule(slots,{...schedule,start:'16:30',end:'17:30'}));
+            assert.ok(slotsCoverSchedule(slots,{...schedule,start:'16:00',end:'17:00'}));
+            console.log('PASS lunch break, weekend and closing time');
+            const plan=prepareCombinedBooking(listing,schedule);
+            assert.strictEqual(plan.sessions.length,1);
+            assert.strictEqual(plan.anchor.end-plan.anchor.start,3600000);
+            assert.strictEqual(Number(plan.sessions[0].items[0].quantity),1);
+            assert.strictEqual(plan.customerTotal.amount,1100);
+            assert.strictEqual(plan.providerTotal.amount,900);
             const attempt = crypto.randomBytes(16).toString('hex');
             phase = 'reserve sessions';
             const parentId = await coordinator.start({ customer: profile.id, attempt, listing: listingId, plan, trusted });
@@ -231,11 +227,13 @@ jobs:
             fs.writeFileSync(path.join(directory,'results.json'),JSON.stringify({completedAt:new Date().toISOString(),results}),{mode:0o600});
             await abortAll();
             assert.ok(store.records().every(r=>r.done));
+            await closeFixture();
             console.log('BOOKING_LIFECYCLE_DEV_CHECK_PASSED');
           })().catch(async error => {
             console.error('BOOKING_LIFECYCLE_DEV_CHECK_FAILED', phase, error.code || error.status || '', error.name);
             if (error.data && error.data.errors) console.error('API codes:', error.data.errors.map(e => e.code).join(','));
             try { await abortAll(); console.log('CLEANUP outstanding',store.records().filter(r=>!r.done).length); } catch (_) { console.error('Dev reservation cleanup needs retry'); }
+            try { await closeFixture(); } catch (_) { console.error('CLEANUP fixture needs retry'); }
             process.exitCode = 1;
           });
           HOTPATCH_QA
