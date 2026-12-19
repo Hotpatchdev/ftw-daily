@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   qa:
-    name: Check 12.30 to 13.30 on a one-hour staging Patch
+    name: Check staged pages and nine booking scenarios on 54d9c71
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,9 +48,11 @@ jobs:
           assert.strictEqual(process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID, 'a187af2a-0454-4bed-abb9-834129ccf241');
           assert.ok(String(key).startsWith('pk_test_'), 'Refusing a non-test Stripe key');
           assert.ok(fs.realpathSync(process.cwd()).startsWith(root + '/releases/'), 'Refusing a non-staging checkout');
-          const expected = '70d5622be88f9e9e8631c2118dbaeecfdd5ef129';
+          const expected = '54d9c71b1c30e4a512d14bd822de5d1304ddb9a8';
           assert.ok(fs.readFileSync('REVISION','utf8').trim() === expected, 'Wrong staging release');
           console.log('RELEASE', expected);
+          require('./scripts/check-built-pages.cjs');
+          console.log('PASS compiled staging pages');
           const clientId = process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID;
           const sdk = marketplace.createInstance({ clientId, clientSecret: process.env.SHARETRIBE_SDK_CLIENT_SECRET });
           const integ = integration.createInstance({ clientId: process.env.SHARETRIBE_INTEGRATION_CLIENT_ID,
@@ -64,7 +66,7 @@ jobs:
             query: params => integ.transactions.query({ ...params, customerId: iid(params.customerId), listingId: iid(params.listingId) }).then(r => r.data),
             transition: (value, transition) => integ.transactions.transition({ id: iid(value), transition, params: {} }, { expand: true }).then(r => r.data),
           };
-          const directory = path.join(root, 'shared', 'combined-hour-qa-70d5622be88f');
+          const directory = path.join(root, 'shared', 'combined-qa-54d9c71b1c30');
           fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
           const store = new BookingStore(path.join(directory, 'journal'));
           const coordinator = new CombinedCoordinator({ store, integration: api });
@@ -125,6 +127,118 @@ jobs:
             const trusted = { initiate: body => trustedSdk.transactions.initiate({ ...body, processAlias: body.processAlias === 'hotpatch-combined-booking/release-1' ? 'hotpatch-combined-booking/qa-20261127' : body.processAlias,
               params: { ...body.params, listingId: mid(body.params.listingId) } }, { expand: true, include: ['booking'] }).then(r => r.data) };
             const results = [];
+            for (const spec of [
+              {name:'two separated weeks',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerWeek',expected:2200},
+              {name:'two separated 30-day months',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerMonth',expected:2200},
+              {name:'weekly booking plus separated daily add-on',listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b',daily:true,rateType:'pricePerWeek',addon:true,expected:3300},
+              {name:'host decline', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b', decline:true},
+              {name:'single hourly', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b', single:true},
+              {name:'different hourly sessions', listing:'6273aafd-fe77-499e-b00d-6c3b9f2db05b'},
+              {name:'consecutive daily', listing:'66ab97e4-153e-4132-9e7f-890ab3ed8299', daily:true},
+              {name:'separated daily minimum plus two', listing:'66ab97e4-153e-4132-9e7f-890ab3ed8299', daily:true, separated:true},
+            ]) {
+            phase = spec.name + ': read listing';
+            const listingId = spec.listing;
+            const listing = (await sdk.listings.show({ id: mid(listingId) })).data.data;
+            const zone = listing.attributes.availabilityPlan.timezone;
+            const start = moment.utc().add(14, 'days').startOf('day').toDate();
+            const end = moment.utc(start).add(80, 'days').toDate();
+            const response = await sdk.timeslots.query({ listingId: mid(listingId), start, end, per_page: 500 });
+            const slots = response.data.data;
+            assert.strictEqual(slots.length, response.data.meta.totalItems, 'Availability must be complete');
+            let schedule, gap;
+            for(let offset=0;offset<40;offset++) {
+              const first=moment.utc(start).add(offset,'days');
+              const day=first.format('YYYY-MM-DD');
+              let candidate;
+              if(spec.rateType) {
+                const size=spec.rateType==='pricePerWeek'?7:30;
+                const days=Array.from({length:size},(_,i)=>first.clone().add(i,'days').format('YYYY-MM-DD'));
+                const second=spec.addon?2:size;
+                for(let i=0;i<second;i++)days.push(first.clone().add(size+7+i,'days').format('YYYY-MM-DD'));
+                candidate={unit:'daily',rateType:spec.rateType,days};
+                gap=first.clone().add(size+2,'days').format('YYYY-MM-DD');
+              } else if(spec.daily) {
+                const days=Array.from({length:15},(_,i)=>first.clone().add(i,'days').format('YYYY-MM-DD'));
+                if(spec.separated) days.push(first.clone().add(19,'days').format('YYYY-MM-DD'),first.clone().add(20,'days').format('YYYY-MM-DD'));
+                candidate={unit:'daily',days};
+                gap=spec.separated ? first.clone().add(16,'days').format('YYYY-MM-DD') : null;
+              } else {
+                const later=first.clone().add(3,'days').format('YYYY-MM-DD');
+                const days=spec.single ? [day] : [day,later];
+                candidate={unit:'hourly',days,start:'09:00',end:'12:00',same:!!spec.single,timeZone:zone};
+                if(spec.half) { candidate.start='12:30'; candidate.end='13:30'; }
+                if(!spec.single) candidate.overrides={[day]:{start:'09:00',end:'12:00'},[later]:{start:'10:00',end:'15:00'}};
+                gap=spec.single ? null : first.clone().add(1,'day').format('YYYY-MM-DD');
+              }
+              if(slotsCoverSchedule(slots,candidate) && (!gap || slotsCoverSchedule(slots,{...candidate,days:[gap],same:true}))) {schedule=candidate;break;}
+            }
+            assert.ok(schedule, 'Need available dates for '+spec.name);
+            const plan = prepareCombinedBooking(listing, schedule);
+            if (spec.rateType) {
+              assert.strictEqual(plan.type,spec.rateType);
+              assert.strictEqual(plan.customerTotal.amount,spec.expected);
+            }
+            if(spec.half) {
+              assert.strictEqual(plan.sessions.length,1);
+              assert.strictEqual(plan.anchor.end - plan.anchor.start,3600000);
+              assert.strictEqual(plan.sessions[0].items[0].quantity,1);
+              assert.strictEqual(plan.customerTotal.amount,Math.round(listing.attributes.price.amount*1.10));
+            }
+            const attempt = crypto.randomBytes(16).toString('hex');
+            phase = 'reserve sessions';
+            const parentId = await coordinator.start({ customer: profile.id, attempt, listing: listingId, plan, trusted });
+            const record = store.records().find(r => r.parent === parentId);
+            const parent = (await api.show(parentId)).data;
+            assert.strictEqual(parent.attributes.processVersion, 2, 'QA must use the notification-free process version');
+            assert.strictEqual(record.children.length, plan.childSessions.length);
+            assert.strictEqual(parent.attributes.payinTotal.amount, plan.customerTotal.amount);
+            assert.strictEqual(parent.attributes.payoutTotal.amount, plan.providerTotal.amount);
+            if(spec.half) {
+              assert.strictEqual(parent.attributes.protectedData.schedule.start,'12:30');
+              assert.strictEqual(parent.attributes.protectedData.schedule.end,'13:30');
+            }
+            assert.strictEqual(await coordinator.start({ customer: profile.id, attempt, listing: listingId, plan, trusted }), parentId);
+            const after = (await sdk.timeslots.query({ listingId: mid(listingId), start, end, per_page: 500 })).data.data;
+            const seatsAt = (values, instant) => {
+              const slot = values.find(value => new Date(value.attributes.start) <= instant && new Date(value.attributes.end) > instant);
+              return slot ? slot.attributes.seats : 0;
+            };
+            for (const session of plan.sessions) assert.strictEqual(seatsAt(after, session.start), seatsAt(slots, session.start) - plan.seats, 'Each session must reserve one hourly seat');
+            if(gap) assert.ok(slotsCoverSchedule(after, { ...schedule, days: [gap], same:true }), 'The unselected gap must remain bookable');
+            console.log('Dev check: one payment, exact reservations, gap availability and retry passed');
+            phase = 'test authorization';
+            const payment = parent.attributes.protectedData.stripePaymentIntents.default;
+            assert.strictEqual(await stripeConfirm(payment, 'pm_card_visa'), 'requires_capture');
+            // The worker recovers authorization even without the browser's confirm call.
+            await coordinator.sweep();
+            assert.strictEqual((await api.show(parentId)).data.attributes.state, 'state/preauthorized');
+            if(spec.decline) {
+              await coordinator.act(parentId, parent.relationships.provider.data.id.uuid,'decline');
+              assert.strictEqual((await api.show(parentId)).data.attributes.state,'state/declined');
+              for(const c of record.children) assert.strictEqual((await api.show(c.id)).data.attributes.state,'state/released');
+              const restored=(await sdk.timeslots.query({listingId:mid(listingId),start,end,per_page:500})).data.data;
+              for(const session of plan.sessions) assert.strictEqual(seatsAt(restored,session.start),seatsAt(slots,session.start));
+              console.log('PASS host decline and seats restored');
+              continue;
+            }
+            await coordinator.act(parentId, parent.relationships.provider.data.id.uuid, 'accept');
+            assert.strictEqual((await api.show(parentId)).data.attributes.state, 'state/accepted');
+            for (const child of record.children) assert.strictEqual((await api.show(child.id)).data.attributes.state, 'state/accepted');
+            console.log('Dev check: test card authorization, background confirmation and single capture passed');
+            await api.transition(parentId, 'transition/cancel');
+            await coordinator.sweep();
+            assert.strictEqual((await api.show(parentId)).data.attributes.state, 'state/cancelled');
+            for (const child of record.children) assert.strictEqual((await api.show(child.id)).data.attributes.state, 'state/released');
+            const released = (await sdk.timeslots.query({ listingId: mid(listingId), start, end, per_page: 500 })).data.data;
+            assert.ok(slotsCoverSchedule(released, schedule), 'Cancellation must release every session');
+            const cancelled = (await api.show(parentId)).data;
+            assert.strictEqual(cancelled.attributes.payinTotal.amount, 0, 'Full test payment must be refunded');
+            assert.strictEqual(cancelled.attributes.payoutTotal.amount, 0);
+            for(const session of plan.sessions) assert.strictEqual(seatsAt(released, session.start), seatsAt(slots, session.start), 'Every reserved seat must be restored');
+            results.push({name:spec.name,provider:plan.providerTotal.amount,days:schedule.days.length,sessions:plan.sessions.length,total:plan.customerTotal.amount,currency:plan.customerTotal.currency,refunded:true,seatsRestored:true});
+            console.log('PASS lifecycle', JSON.stringify(results[results.length-1]));
+            }
             phase='inspect existing fixture';
             const source = (await sdk.listings.show({id:mid('6273aafd-fe77-499e-b00d-6c3b9f2db05b')})).data.data;
             const minimum=require('./src/util/bookingSchedule').listingMinimum(source);
