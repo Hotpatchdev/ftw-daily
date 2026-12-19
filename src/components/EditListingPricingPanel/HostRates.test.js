@@ -70,3 +70,18 @@ it('does not flatten capacity that differs between shifts', () => {
   form.prop('onSubmit')({ seats: '4' });
   expect(props.onSubmit).toHaveBeenCalledWith({});
 });
+
+it('lets a host save a two-and-a-half-hour minimum without rounding it', () => {
+  const props = host();
+  const data = props.listing.attributes.publicData;
+  data.minBooking = { minBookingType: 'hourlyMinBooking', minBookingCount: 2.5 };
+  const form = shallow(<EditListingPricingPanel {...props} />).find(EditListingPricingForm);
+  const view = mount(<TestProvider><EditListingPricingForm {...form.props()} /></TestProvider>);
+  const input = view.find('input#minBookingCount').getDOMNode();
+  expect(input.value).toBe('2.5');
+  expect(input.step).toBe('0.5');
+  expect(input.validity.stepMismatch).toBe(false);
+  view.find('form').simulate('submit');
+  expect(props.onSubmit.mock.calls[0][0].publicData.minBooking).toEqual(data.minBooking);
+  view.unmount();
+});

@@ -177,7 +177,7 @@ export const EditListingPricingFormComponent = props => (
           : value.substring(0, value.length - 1);
       };
 
-      const step = 1;
+      const step = values.minBookingType === HOURLY_BOOKING ? 0.5 : 1;
       const maxStepByType = {
         [HOURLY_BOOKING]: 24,
         [DAILY_BOOKING]: daysInMonth(new Date().getMonth(), new Date().getFullYear()),

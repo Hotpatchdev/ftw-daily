@@ -6,7 +6,7 @@ import { formatDateStringToUTC, getExclusiveEndDate } from '../../util/dates';
 import { parse } from '../../util/urlHelpers';
 import config from '../../config';
 import { queryScheduledListings } from '../../util/scheduleSearch';
-import { validURLParamsForExtendedData } from './SearchPage.helpers';
+import { validURLParamsForExtendedData } from './searchFilters';
 
 // Pagination page size might need to be dynamic on responsive page layouts
 // Current design has max 3 columns 12 is divisible by 2 and 3
@@ -29,7 +29,7 @@ export const SEARCH_MAP_SET_ACTIVE_LISTING = 'app/SearchPage/SEARCH_MAP_SET_ACTI
 
 const initialState = {
   pagination: null,
-  searchParams: null,
+  searchParams: {},
   searchInProgress: false,
   searchListingsError: null,
   currentPageResultIds: [],
